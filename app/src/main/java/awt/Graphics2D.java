@@ -1,0 +1,145 @@
+package awt;
+
+import android.graphics.Canvas;
+import android.graphics.DashPathEffect;
+import android.graphics.Matrix;
+import android.graphics.Path;
+import android.graphics.PorterDuffXfermode;
+import android.graphics.RectF;
+import awt.geom.*;
+import awt.image.BufferedImage;
+
+/** Le pinceau de Java, tenu par la toile d'Android. Dans une image, c'est le processeur qui dessine ; à l'écran, la carte graphique. */
+public final class Graphics2D {
+    private static final Matrix DROITE = new Matrix();
+    private final Canvas c;
+    private final BufferedImage image;          // celle où l'on dessine (null : l'écran)
+    private final android.graphics.Paint fond = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG), trait = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG), photo = new android.graphics.Paint();
+    private final Matrix matrice = new Matrix();
+    private AffineTransform t = new AffineTransform();
+    private boolean bouge = true;               // la transformation a changé : à redire à la toile
+    private int depart;
+    private Decoupe decoupe;
+    private Color couleur = Color.BLACK;
+    private Paint peinture = Color.BLACK;
+    private AlphaComposite melange = AlphaComposite.SrcOver;
+    private Font police;
+    private Object interpolation = RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR;
+
+    /** Ce qu'on a le droit de peindre, en pixels de la toile : une forme, dans celle d'avant. */
+    private static final class Decoupe implements Shape {
+        final Decoupe avant;
+        final Path chemin;
+        final boolean droite;
+        final RectF bords = new RectF();
+        Decoupe(Decoupe avant, Path chemin, boolean droite) { this.avant = avant; this.chemin = chemin; this.droite = droite; chemin.computeBounds(bords, true); }
+        @Override public Path chemin() { return chemin; }
+    }
+
+    public Graphics2D(Canvas c) { this(c, null); }
+    public Graphics2D(Canvas c, BufferedImage image) {
+        this.c = c;
+        this.image = image;
+        trait.setStyle(android.graphics.Paint.Style.STROKE);
+        depart = c.save();
+        peindre();
+    }
+    /** La toile d'Android, à l'échelle du moment : pour ce que Java ne sait pas dire (Lumieres). */
+    public Canvas toile() { preparer(); return c; }
+    /** Avant chaque dessin. */
+    private void preparer() {
+        if (image != null) image.dessinee();
+        if (bouge) { t.vers(matrice); c.setMatrix(matrice); bouge = false; }
+    }
+    private void peindre() {
+        android.graphics.Shader s = peinture.shader();
+        int alpha = Math.round((s == null ? ((Color) peinture).getAlpha() : 255) * melange.alpha), teinte = alpha << 24 | (s == null ? ((Color) peinture).argb & 0xffffff : 0);
+        PorterDuffXfermode mode = melange.mode == null ? null : new PorterDuffXfermode(melange.mode);
+        for (android.graphics.Paint p : new android.graphics.Paint[] { fond, trait }) { p.setShader(s); p.setColor(teinte); p.setXfermode(mode); }
+        photo.setAlpha(Math.round(255 * melange.alpha));
+        photo.setXfermode(mode);
+    }
+
+    /* ---------- Réglages ---------- */
+    public void setColor(Color x) { if (x == null) return; couleur = x; peinture = x; peindre(); }
+    public void setPaint(Paint x) { if (x instanceof Color k) couleur = k; peinture = x; peindre(); }
+    public void setComposite(AlphaComposite x) { melange = x; peindre(); }
+    public void setFont(Font f) { police = f; }
+    public void setStroke(BasicStroke s) {
+        trait.setStrokeWidth(s.epaisseur);
+        trait.setStrokeJoin(s.jointure == BasicStroke.JOIN_ROUND ? android.graphics.Paint.Join.ROUND : android.graphics.Paint.Join.MITER);
+        trait.setPathEffect(s.pointilles == null ? null : new DashPathEffect(s.pointilles, s.phase));
+    }
+    public void setRenderingHint(Object cle, Object valeur) {
+        if (cle != RenderingHints.KEY_INTERPOLATION) return;
+        interpolation = valeur;
+        photo.setFilterBitmap(valeur == RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+    }
+    public Object getRenderingHint(Object cle) { return cle == RenderingHints.KEY_INTERPOLATION ? interpolation : null; }
+    public Object getFontRenderContext() { return null; }
+
+    /* ---------- Transformations ---------- */
+    public AffineTransform getTransform() { return new AffineTransform(t); }
+    public void setTransform(AffineTransform x) { t = new AffineTransform(x); bouge = true; }
+    public void translate(double x, double y) { t.translate(x, y); bouge = true; }
+    public void scale(double x, double y) { t.scale(x, y); bouge = true; }
+    public void rotate(double a) { t.rotate(a); bouge = true; }
+
+    public void rotate(double a, double x, double y) { t.translate(x, y); t.rotate(a); t.translate(-x, -y); bouge = true; }
+
+    /* ---------- Découpe ---------- */
+    public Shape getClip() { return decoupe; }
+    public void setClip(Shape s) {
+        c.restoreToCount(depart);
+        depart = c.save();
+        bouge = true;
+        decoupe = null;
+        if (s != null) remettre((Decoupe) s);
+    }
+    private void remettre(Decoupe d) { if (d.avant != null) remettre(d.avant); couper(d); }
+    private void couper(Decoupe d) {
+        c.setMatrix(DROITE);
+        if (d.droite) c.clipRect(d.bords); else c.clipPath(d.chemin);
+        bouge = true;
+        decoupe = d;
+    }
+    public void clip(Shape s) {
+        Path p = new Path(s.chemin());
+        t.vers(matrice);
+        p.transform(matrice);
+        couper(new Decoupe(decoupe, p, s instanceof Rectangle2D && t.getShearX() == 0 && t.getShearY() == 0));
+        bouge = true;
+    }
+    public boolean hitClip(int x, int y, int l, int h) {
+        RectF r = new RectF(x, y, x + l, y + h);
+        t.vers(matrice);
+        matrice.mapRect(r);
+        for (Decoupe d = decoupe; d != null; d = d.avant) if (!RectF.intersects(r, d.bords)) return false;
+        return true;
+    }
+
+    /* ---------- Formes, textes et images ---------- */
+    public void fill(Shape s) { tracer(s, fond); }
+    public void draw(Shape s) { tracer(s, trait); }
+    private void tracer(Shape s, android.graphics.Paint p) {
+        preparer();
+        if (s instanceof Rectangle2D r) { if (r.l > 0 && r.h > 0) c.drawRect((float) r.x, (float) r.y, (float) (r.x + r.l), (float) (r.y + r.h), p); }
+        else if (s instanceof RoundRectangle2D r) c.drawRoundRect((float) r.x, (float) r.y, (float) (r.x + r.l), (float) (r.y + r.h), (float) r.rx, (float) r.ry, p);
+        else if (s instanceof Ellipse2D e) c.drawOval((float) e.x, (float) e.y, (float) (e.x + e.l), (float) (e.y + e.h), p);
+        else c.drawPath(s.chemin(), p);
+    }
+    public void fillRect(int x, int y, int l, int h) { if (l <= 0 || h <= 0) return; preparer(); c.drawRect(x, y, x + l, y + h, fond); }
+    public void drawString(String s, float x, float y) { preparer(); police.ecrire(c, s, x, y, fond); }
+    public void drawImage(Image i, int x, int y, Object rien) { drawImage(i, AffineTransform.getTranslateInstance(x, y), rien); }
+    public void drawImage(Image i, int x, int y, int l, int h, Object rien) { BufferedImage b = (BufferedImage) i; drawImage(i, new AffineTransform((double) l / b.getWidth(), 0, 0, (double) h / b.getHeight(), x, y), rien); }
+    public void drawImage(Image i, AffineTransform ou, Object rien) {
+        preparer();
+        AffineTransform m = new AffineTransform(t);
+        m.concatenate(ou);
+        m.vers(matrice);
+        c.setMatrix(matrice);
+        c.drawBitmap(((BufferedImage) i).bitmap(), 0, 0, photo);
+        bouge = true;
+    }
+    public void dispose() { c.restoreToCount(depart); }
+}

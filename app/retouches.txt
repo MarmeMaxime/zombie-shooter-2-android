@@ -1,0 +1,320 @@
+Les petites différences entre la version Windows et la version téléphone, fichier par fichier.
+Sous « --- » le passage de code/src/jeu, sous « +++ » ce qu'il devient (« … » : jusqu'à la fin du fichier).
+
+=== Images.java
+---
+import javax.imageio.ImageIO;
++++
+import android.graphics.BitmapFactory;
+---
+BufferedImage lue = ImageIO.read(flux), copie
++++
+BitmapFactory.Options o = new BitmapFactory.Options();
+                o.inScaled = false;
+                BufferedImage lue = new BufferedImage(BitmapFactory.decodeStream(flux, null, o)), copie
+---
+        if (GraphicsEnvironment.isHeadless()) return new BufferedImage(l, h, BufferedImage.TYPE_INT_ARGB);
+        return GraphicsEnvironment.getLocalGraphicsEnvironment().getDefaultScreenDevice()
+            .getDefaultConfiguration().createCompatibleImage(l, h, Transparency.TRANSLUCENT);
++++
+        return new BufferedImage(l, h, BufferedImage.TYPE_INT_ARGB);
+
+=== Vertige.java
+---
+private record Disco(
++++
+record Disco(
+---
+private static final Disco[]
++++
+static final Disco[]
+---
+private record Ivresse(
++++
+record Ivresse(
+---
+private static final Ivresse[]
++++
+static final Ivresse[]
+---
+private static float[] couleur(
++++
+static float[] couleur(
+---
+((DataBufferInt) image.getRaster().getDataBuffer()).getData()
++++
+image.pixels()
+---
+((DataBufferInt) resultat.getRaster().getDataBuffer()).getData()
++++
+resultat.pixels()
+
+=== Manette.java
+---
+import java.lang.foreign.*;
+import java.lang.invoke.MethodHandle;
++++
+---
+    /** Les manettes Xbox et compatibles, par XInput. */
+…
++++
+}
+
+=== Commande.java
+---
+    String libelle() { return touches().isEmpty() ? "—" : nomTouche(touches().getFirst()); }
++++
+    String libelle() { return switch (this) { case HAUT -> "↑"; case BAS -> "↓"; case AVANCER -> "→"; case TIR -> "TIR"; case POUVOIR -> "★"; case VIE -> "❤"; case PAUSE -> "⏸"; }; }
+
+=== Dictionnaire.java
+---
+"\\{(\\w+)}"
++++
+"\\{(\\w+)\\}"
+---
+t.lines()
++++
+java.util.Arrays.stream(t.split("\\R"))
+---
+Donnees.lire("langues")
++++
+Donnees.lire("langues").avec(Donnees.lire("langues-android"))
+
+=== EcranTitre.java
+---
+▶ Appuie sur une touche ou clique ◀
++++
+▶ Touche l'écran ◀
+---
+version Java 1.0
++++
+version Android
+
+=== MenuPause.java
+---
+SÛR ? CLIQUE ENCORE
++++
+SÛR ? TOUCHE ENCORE
+
+=== EcranSucces.java
+---
+clique sur un succès
++++
+touche un succès
+
+=== EcranCaisses.java
+---
+clique pour équiper
++++
+touche pour équiper
+
+=== Andree.java
+---
+l.addFirst(premiere);
++++
+l.add(0, premiere);
+---
+l.addLast(l.removeFirst());
++++
+l.add(l.remove(0));
+
+=== Console.java
+---
+Tape une commande, puis Entrée
++++
+Tape une commande, puis Envoyer
+
+=== Entrainement.java
+---
+Monte avec " + touche(Commande.HAUT) + ", descends avec " + touche(Commande.BAS) + ". Exécution !"
++++
+Pose un pouce près des flèches et glisse : vers le haut tu montes, vers le bas tu descends. Exécution !"
+---
+Aligne-toi et tire avec " + touche(Commande.TIR) + " !"
++++
+Aligne-toi, puis reste appuyé sur le viseur pour tirer !"
+
+=== Centrale.java
+---
+"AVANCER : " + Commande.AVANCER.libelle()
++++
+"AVANCER : glisse le pouce vers la droite"
+
+=== Dialogue.java
+---
+    void revenir() {
++++
+    /** Toucher l'écran n'importe où : la suite. (Pas tout de suite : on était peut-être en train de tirer.) */
+    void toucher() { if (qui != null && age >= Math.max(bloque, 0.5)) { Son.effet("bouton"); valider(); } }
+    void revenir() {
+---
+ui.l - 16 - l
++++
+ui.bord() - 16 - l
+---
+Manette.branchee() ? "Y" : "Tab"
++++
+""
+
+=== EcranScene.java
+---
+    @Override public void retour() { pauser(!pause); }
++++
+    @Override public void retour() { pauser(!pause); }
+    @Override public void clic(double x, double y) { if (!pause) dialogue.toucher(); }
+---
+touche = Manette.branchee() ? "Y" : "Tab";
++++
+touche = "";
+---
++ 10 + largeur(ui.g, touche, police(8.3, false, 0)) + 28
++++
++ 28
+---
+ui.l - 70 - l
++++
+ui.bord() - 70 - l
+
+=== EcranJeu.java
+---
+        double y = ui.carte(740, suivante != null ? 364 : 312, mission
++++
+        double plus = deborde(g);
+        double y = ui.carte(740, (suivante != null ? 364 : 312) + plus, mission
+---
+y + 253
++++
+y + 253 + plus
+---
+    private void boutonsMission(
++++
+    /** Beaucoup de monstres, de défis et de succès d'un coup : de combien la carte de fin doit grandir pour que tout tienne au-dessus des boutons. */
+    private double deborde(Graphics2D g) {
+        double vx = 0, bas = 129;
+        for (int n : p.victimes.values()) {
+            double l = 41 + largeur(g, "×" + n, police(12, false, 0));
+            if (vx + l > 338) { vx = 0; bas += 40; }
+            vx += l + 6;
+        }
+        int n = 0;
+        if (!p.suivi.defis.isEmpty()) n += lignes(g, "🎯 Défis réussis (" + p.suivi.defis.size() + ") : " + String.join(", ", p.suivi.defis), 338, police(11.5, false, 0));
+        if (!p.suivi.succes.isEmpty()) n += lignes(g, "🏆 Succès débloqués (" + p.suivi.succes.size() + ") : " + String.join(", ", p.suivi.succes), 338, police(11.5, false, 0));
+        return n == 0 ? Math.max(0, bas - 263) : Math.max(0, bas + 14 * n - 252);
+    }
+    private void boutonsMission(
+---
+v.toArray(String[]::new)
++++
+v.toArray(new String[0])
+---
+    private void vagueSuivante() {
++++
+    /** Pour les commandes au doigt : on joue vraiment, ou on va reprendre. */
+    boolean enJeu() { return etat == Etat.JEU && !dialogue.ouvert(); }
+    boolean jouable() { return enJeu() || etat == Etat.DECOMPTE; }
+    boolean vagues() { return modeVagues; }
+    @Override public void clic(double x, double y) { if (etat == Etat.JEU) dialogue.toucher(); }
+    private void vagueSuivante() {
+---
+case BOUTIQUE -> boutique(ui);
++++
+case BOUTIQUE -> BoutiqueVagues.dessiner(ui, p, this::vagueSuivante);
+---
+        boolean pret = p.pouvoir.pret();
+        infos.add(new String[] { pret ? "★ PRÊT" : "★ " + 100 * p.pouvoir.charge / p.pouvoir.requis() + "%", pret ? Ui.OR : Ui.BLANC, " (" + Commande.POUVOIR.libelle() + ")", Ui.BLANC });
++++
+---
+place = ui.l - 124,
++++
+place = ui.l - 124 - 2 * ui.marge(),
+---
+double x = 56 + (place
++++
+double x = 56 + ui.marge() + (place
+---
+ui.l - 212.3
++++
+ui.bord() - 212.3
+---
+Math.min(ui.l - 40, 760)
++++
+Math.min(ui.l - 2 * ui.marge() - 430, 760)
+
+=== Donnees.java
+---
+flux.readAllBytes()
++++
+Anciens.tout(flux)
+
+=== Son.java
+---
+!nom.equals("hardcore") ? 1 : chemin.endsWith("5") ? 0.0825 : 0.05;
++++
+MUSIQUE * (!nom.equals("hardcore") ? 1 : chemin.endsWith("5") ? 0.0825 : 0.05);
+---
+    private record Bruitage(
++++
+    private static final double MUSIQUE = 4, GENERAL = 2;   // sur le petit haut-parleur d'un téléphone, les musiques s'entendaient à peine
+    /** Quand tout joue en même temps : au-dessus de 24000 on tasse en douceur, au lieu de couper net (ça grésillerait). */
+    private static double doux(double v) { double a = Math.abs(v); return a <= 24000 ? v : Math.signum(v) * (24000 + 8767 * Math.tanh((a - 24000) / 8767)); }
+    private record Bruitage(
+---
+Monde.borner(actif ? m[i] : 0, -32768, 32767)
++++
+(actif ? doux(m[i] * GENERAL) : 0)
+---
+flux.readAllBytes()
++++
+Anciens.tout(flux)
+
+=== EcranSauvegarde.java
+---
+Files.readString(fichier)
++++
+Anciens.texte(fichier)
+
+=== Sauvegarde.java
+---
+Path.of(
++++
+java.nio.file.Paths.get(
+---
+Files.writeString(FICHIER.resolveSibling("erreurs.txt"), LocalDateTime.now() + "\n" + t + "\n", StandardCharsets.UTF_8,
++++
+Files.write(FICHIER.resolveSibling("erreurs.txt"), (LocalDateTime.now() + "\n" + t + "\n").getBytes(StandardCharsets.UTF_8),
+
+=== Langue.java
+---
+java.util.regex.Pattern.compile("[aeiou]").matcher(cri).replaceFirst(v -> v.group().repeat(plus))
++++
+java.util.regex.Pattern.compile("([aeiou])").matcher(cri).replaceFirst("$1".repeat(plus))
+---
+MOT.matcher(t).replaceAll(m -> crier(m.group()))
++++
+Anciens.remplacer(MOT.matcher(t), m -> crier(m.group()))
+
+=== Dessin.java
+---
+!suite.isEmpty()
++++
+suite.length() > 0
+---
+!ligne.isEmpty()
++++
+ligne.length() > 0
+---
+ligne.isEmpty()
++++
+ligne.length() == 0
+
+=== Disjoncteurs.java
+---
+l.toArray(double[][]::new)
++++
+l.toArray(new double[0][])
+
+=== Gala.java
+---
+l.toArray(double[][]::new)
++++
+l.toArray(new double[0][])

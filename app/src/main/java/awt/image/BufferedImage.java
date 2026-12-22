@@ -1,0 +1,66 @@
+package awt.image;
+
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import awt.Graphics2D;
+import awt.Image;
+
+/** Une image en mémoire : un Bitmap, et ses pixels sous forme de tableau quand on veut les lire ou les changer un par un. */
+public final class BufferedImage extends Image {
+    public static final int TYPE_INT_RGB = 1, TYPE_INT_ARGB = 2, TYPE_INT_ARGB_PRE = 3;
+    private final Bitmap bitmap;
+    private final boolean opaque;
+    private int[] pixels;
+    private boolean tableauNeuf, bitmapNeuf = true;      // lequel des deux a été changé en dernier
+
+    public BufferedImage(int l, int h, int type) {
+        bitmap = Bitmap.createBitmap(l, h, Bitmap.Config.ARGB_8888);
+        opaque = type == TYPE_INT_RGB;
+        if (opaque) { bitmap.eraseColor(0xff000000); bitmap.setHasAlpha(false); }
+    }
+    public BufferedImage(Bitmap b) { bitmap = b; opaque = false; }
+    public int getWidth() { return bitmap.getWidth(); }
+    public int getHeight() { return bitmap.getHeight(); }
+
+    /** Le Bitmap, à jour. */
+    public Bitmap bitmap() {
+        if (tableauNeuf) {
+            tableauNeuf = false;
+            if (opaque) for (int i = 0; i < pixels.length; i++) pixels[i] |= 0xff000000;
+            bitmap.setPixels(pixels, 0, getWidth(), 0, 0, getWidth(), getHeight());
+        }
+        return bitmap;
+    }
+    /** On vient de dessiner dedans : le tableau est périmé. */
+    public void dessinee() { bitmapNeuf = true; }
+    private int[] lire() {
+        if (pixels == null) pixels = new int[getWidth() * getHeight()];
+        if (bitmapNeuf) { bitmapNeuf = false; bitmap.getPixels(pixels, 0, getWidth(), 0, 0, getWidth(), getHeight()); }
+        return pixels;
+    }
+    public int getRGB(int x, int y) { return lire()[y * getWidth() + x]; }
+    public void setRGB(int x, int y, int c) { lire()[y * getWidth() + x] = c; tableauNeuf = true; }
+    /** Les pixels eux-mêmes, à changer directement. */
+    public int[] pixels() { lire(); tableauNeuf = true; return pixels; }
+    public Graphics2D createGraphics() { return new Graphics2D(new Canvas(bitmap()), this); }
+
+    public BufferedImage getSubimage(int x, int y, int l, int h) { return new BufferedImage(Bitmap.createBitmap(bitmap(), x, y, l, h)); }
+
+    /** Réduite en faisant la moyenne des pixels, comme sous Windows. */
+    @Override public Image getScaledInstance(int l, int h, int methode) {
+        int l0 = getWidth(), h0 = getHeight();
+        int[] src = lire();
+        BufferedImage r = new BufferedImage(l, h, TYPE_INT_ARGB);
+        for (int y = 0; y < h; y++) for (int x = 0; x < l; x++) {
+            double x0 = (double) x * l0 / l, x1 = (x + 1.0) * l0 / l, y0 = (double) y * h0 / h, y1 = (y + 1.0) * h0 / h, a = 0, rouge = 0, vert = 0, bleu = 0, total = 0;
+            for (int j = (int) y0; j < y1 && j < h0; j++) for (int i = (int) x0; i < x1 && i < l0; i++) {
+                double part = (Math.min(x1, i + 1) - Math.max(x0, i)) * (Math.min(y1, j + 1) - Math.max(y0, j));
+                int c = src[j * l0 + i];
+                double o = (c >>> 24) * part;
+                total += part; a += o; rouge += (c >> 16 & 255) * o; vert += (c >> 8 & 255) * o; bleu += (c & 255) * o;
+            }
+            if (a > 0) r.setRGB(x, y, (int) Math.round(a / total) << 24 | (int) Math.round(rouge / a) << 16 | (int) Math.round(vert / a) << 8 | (int) Math.round(bleu / a));
+        }
+        return r;
+    }
+}
