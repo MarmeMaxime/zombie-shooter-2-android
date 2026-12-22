@@ -336,7 +336,8 @@ final class Ui {
     /* ---------- Le bandeau doré des succès et des défis ---------- */
     private String annonce = "";
     private double ageAnnonce;
-    void annonce(double dt) {
+    /** plus : de combien la descendre. */
+    void annonce(double dt, double plus) {
         ageAnnonce += dt;
         if (annonce.isEmpty() || ageAnnonce > 3.5) {
             annonce = Progres.ANNONCES.isEmpty() ? "" : Progres.ANNONCES.poll();
@@ -348,7 +349,7 @@ final class Ui {
         g.setTransform(origine);   // (une carte trop haute a pu réduire le dessin)
         double taille = 12.8, lt = largeur(g, annonce, police(taille, true, 0)), max = l * 0.92 - 36;
         if (lt > max) { taille *= max / lt; lt = max; }
-        double q = Math.min(1, ageAnnonce / 0.4), y = 12 - 60 * (1 - q) * (1 - q), x = cx() - lt / 2 - 18;
+        double q = Math.min(1, ageAnnonce / 0.4), y = 12 + plus - (60 + plus) * (1 - q) * (1 - q), x = cx() - lt / 2 - 18;
         for (int i = 9; i > 0; i--) { alpha(g, 0.06); arrondi(g, x - i * 2, y - i * 2, lt + 36 + i * 4, 34 + i * 4, 6 + i * 2, "#ffd700"); }
         alpha(g, 1);
         arrondi(g, x, y, lt + 36, 34, 6, "#ffd700");

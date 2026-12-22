@@ -220,17 +220,26 @@ case BOUTIQUE -> boutique(ui);
 +++
 case BOUTIQUE -> BoutiqueVagues.dessiner(ui, p, this::vagueSuivante);
 ---
+survie(ui, 54), droite = points(ui, ui.l - 54);
++++
+survie(ui, ui.marge() + 54), droite = points(ui, ui.bord() - 54);
+---
+        x += l + 6;
+
         boolean pret = p.pouvoir.pret();
-        infos.add(new String[] { pret ? "★ PRÊT" : "★ " + 100 * p.pouvoir.charge / p.pouvoir.requis() + "%", pret ? Ui.OR : Ui.BLANC, " (" + Commande.POUVOIR.libelle() + ")", Ui.BLANC });
 +++
+        if (!Manette.branchee()) return x + l;   // au doigt, la jauge est déjà sur le bouton ★
+        x += l + 6;
+
+        boolean pret = p.pouvoir.pret();
 ---
-place = ui.l - 124,
+ pret ? Ui.OR : Ui.BLANC, " (" + Commande.POUVOIR.libelle() + ")", Ui.BLANC };
 +++
-place = ui.l - 124 - 2 * ui.marge(),
+ pret ? Ui.OR : Ui.BLANC };
 ---
-double x = 56 + (place
+" " + p.prixVie + " (" + Commande.VIE.libelle() + ")", c };
 +++
-double x = 56 + ui.marge() + (place
+" " + p.prixVie, c };
 ---
 ui.l - 212.3
 +++
