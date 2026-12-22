@@ -20,7 +20,7 @@ if ($Version -ne $ancienne) {
     Invoke-Git commit -q -m "Version $Version"
 }
 if (-not $env:JAVA_HOME) { $env:JAVA_HOME = "$env:ProgramFiles\Android\Android Studio\jbr" }
-& .\gradlew.bat --offline -q :app:assembleRelease
+& .\gradlew.bat --no-daemon --offline -q :app:assembleRelease
 if ($LASTEXITCODE -ne 0) { throw 'La fabrication a echoue. Rien n''est publie.' }
 $apk = "$PSScriptRoot\app\build\outputs\apk\release\app-release.apk"
 Copy-Item $apk "$PSScriptRoot\Zombie Shooter 2.apk"
