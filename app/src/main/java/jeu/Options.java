@@ -49,6 +49,9 @@ class Options extends EcranListe {
         sousTitre(ui, "AIDE", y + 20);
         y = bascule(ui, "Conseils du sergent : ", Conseils.actifs, "activés", "coupés", x, y + 30, l, () -> { Conseils.actifs = !Conseils.actifs; Sauvegarde.ecrire("conseils", Conseils.actifs); });
 
+        y = bascule(ui, "Prévenir des nouvelles versions : ", MiseAJour.actives, "oui", "non", x, y, l, MiseAJour::basculer);
+        if (MiseAJour.neuve != null) { ui.bouton("TÉLÉCHARGER LA VERSION " + MiseAJour.neuve, x + 16, y, l - 32, 40, 14.4, Ui.Style.PLEIN, () -> f.ouvrirPage(MiseAJour.LIEN)); y += 47; }
+
         // (une langue pas encore apprise n'apparaît pas du tout : c'est une surprise)
         sousTitre(ui, "LANGUE", y + 20);
         y += 30;

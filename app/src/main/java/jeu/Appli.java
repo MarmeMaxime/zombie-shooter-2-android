@@ -180,6 +180,12 @@ public final class Appli extends Activity implements SurfaceHolder.Callback {
             };
         }
     }
+    void ouvrirPage(String adresse) {
+        runOnUiThread(() -> {
+            try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(adresse))); }
+            catch (android.content.ActivityNotFoundException e) { System.err.println("Pas de navigateur : " + e.getMessage()); }
+        });
+    }
     void clavier(boolean montrer) {
         runOnUiThread(() -> {
             InputMethodManager m = (InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);

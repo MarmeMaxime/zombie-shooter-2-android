@@ -23,6 +23,10 @@
   "SUITE D'UNE DISCUSSION": ["NEXT LINE", "SIGUIENTE FRASE"],
   "Une amélioration": ["One upgrade", "Una mejora"],
   "ESQUIVE": ["DODGE", "ESQUIVA"],
+  "Prévenir des nouvelles versions : oui": ["Tell me about new versions: yes", "Avisar de nuevas versiones: sí"],
+  "Prévenir des nouvelles versions : non": ["Tell me about new versions: no", "Avisar de nuevas versiones: no"],
+  "TÉLÉCHARGER LA VERSION {a}": ["DOWNLOAD VERSION {a}", "DESCARGAR LA VERSIÓN {a}"],
+  "La version {a} est sortie : elle se télécharge dans les options.": ["Version {a} is out: download it from the options.", "Ha salido la versión {a}: descárgala en las opciones."],
   "Oups, une erreur : retour au menu.": ["Oops, an error: back to the menu.", "Vaya, un error: de vuelta al menú."],
   "Impossible de lire ou d'écrire ce fichier.": ["This file could not be read or written.", "No se ha podido leer o escribir este archivo."]
 }

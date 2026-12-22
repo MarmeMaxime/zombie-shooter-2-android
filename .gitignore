@@ -4,3 +4,8 @@ build/
 local.properties
 *.iml
 *.apk
+
+# La clé qui signe le jeu : ne jamais la publier, ne jamais la perdre
+/cle/
+*.jks
+*.keystore

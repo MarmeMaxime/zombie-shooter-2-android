@@ -9,19 +9,25 @@ android {
         applicationId = "fr.marme.zombieshooter2"
         minSdk = 29
         targetSdk = 37
-        // Le même numéro que la version Windows : 1.2 devient 10200
-        versionName = code.resolve("version.txt").readText().trim()
+        // 1.2 devient 10200
+        versionName = rootProject.file("version.txt").readText().trim()
         versionCode = versionName!!.split(".").map { it.toInt() }.let { it[0] * 10000 + it[1] * 100 + it.getOrElse(2) { 0 } }
     }
+    lint { checkReleaseBuilds = false }
     buildFeatures { buildConfig = true }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_21
         targetCompatibility = JavaVersion.VERSION_21
     }
-    buildTypes {
-        // Signée avec la clé de test de ce PC : assez pour l'installer soi-même (pas pour le Play Store)
-        release { signingConfig = signingConfigs.getByName("debug") }
+    // La clé des joueurs n'est que sur le PC de l'auteur ; sans elle, on signe avec la clé de test d'Android Studio
+    val cle = rootProject.file("cle/cle.properties")
+    if (cle.exists()) signingConfigs.create("joueurs") {
+        storeFile = rootProject.file("cle/joueurs.jks")
+        storePassword = cle.readText().substringAfter("motdepasse=").trim()
+        keyAlias = "jeu"
+        keyPassword = storePassword
     }
+    buildTypes { for (t in listOf(getByName("release"), getByName("debug"))) t.signingConfig = signingConfigs.findByName("joueurs") ?: signingConfigs.getByName("debug") }
     // Les mêmes images et les mêmes sons que sous Windows, sans copie. Les décors plus larges que tout téléphone restent à la maison.
     sourceSets["main"].resources.directories.add(code.resolve("ressources").path)
     packaging { resources { for (l in 1040..1440 step 40) excludes += "decors/*-$l.png"; excludes += "icone.png" } }

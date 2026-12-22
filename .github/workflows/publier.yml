@@ -1,0 +1,36 @@
+# Publie une version pour les joueurs. Le jeu arrive déjà fabriqué et signé (la clé ne quitte pas le PC de l'auteur) sur une branche
+# « publication/1.2 » posée par publier.ps1, en morceaux car GitHub refuse les fichiers de plus de 100 Mo. La branche est ensuite effacée.
+name: Publier une version
+on:
+  push:
+    branches: ['publication/*']
+permissions:
+  contents: write
+concurrency: publier
+jobs:
+  publier:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+      BRANCHE: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: Recoller et vérifier
+        run: |
+          set -euo pipefail
+          version=${BRANCHE#publication/}
+          [ "$version" = "$(tr -d '[:space:]' < version.txt)" ]
+          cat paquet/morceau-* > Zombie-Shooter-2.apk
+          sha256sum -c paquet/empreinte.txt
+      - name: Publier
+        run: |
+          set -euo pipefail
+          version=${BRANCHE#publication/}
+          code=$(git rev-parse HEAD^)
+          notes=$(gh api "repos/$GITHUB_REPOSITORY/releases/generate-notes" -f "tag_name=v$version" -f "target_commitish=$code" --jq .body)
+          { cat .github/telecharger.md; printf '\n---\n%s\n' "$notes"; } > page.md
+          gh release create "v$version" Zombie-Shooter-2.apk --target "$code" --latest --title "Version $version" --notes-file page.md
+          git push origin --delete "$BRANCHE"

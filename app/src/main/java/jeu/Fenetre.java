@@ -71,6 +71,7 @@ public final class Fenetre {
         Son.volumeMusique = Sauvegarde.nombre("volume.musique", 80) / 100.0;
         Son.volumeEffets = Sauvegarde.nombre("volume.effets", 80) / 100.0;
         Manette.vibrations = Boolean.parseBoolean(Sauvegarde.lire("vibrations", "true"));
+        MiseAJour.actives = Boolean.parseBoolean(Sauvegarde.lire("maj", "true"));
         Conseils.actifs = Boolean.parseBoolean(Sauvegarde.lire("conseils", "true"));
         tactile.relire();
     }
@@ -87,6 +88,8 @@ public final class Fenetre {
     void entrainer() { montrer(new EcranJeu(this, new Entrainement())); }
     void choisir(Perso p) { perso = p; Sauvegarde.ecrire("perso", p.name()); }
     void difficulte(boolean h) { hardcore = h; Sauvegarde.ecrire("hardcore", h); }
+    /** Ouvre cette page dans le navigateur du téléphone. */
+    void ouvrirPage(String adresse) { Appli a = appli; if (a != null) a.ouvrirPage(adresse); }
     /** Rend la main au téléphone ; le jeu reste prêt derrière. */
     void quitter() { Sauvegarde.sauver(); Appli a = appli; if (a != null) a.runOnUiThread(() -> a.moveTaskToBack(true)); }
     /** Le geste ou le bouton « retour » du téléphone. */
@@ -162,7 +165,7 @@ public final class Fenetre {
                 try { peindre(g, largeur, hauteur, dt); } finally { g.dispose(); surface.unlockCanvasAndPost(c); }
             }
             rates = 0;
-            if (++images == 120) MiseAJour.demarrer();
+            if (++images == 120) MiseAJour.demarrer(this::faire);
         } catch (RuntimeException | StackOverflowError e) { panne(e); }
     }
     /** Plutôt que de fermer l'appli : on note l'erreur, et on revient au menu. */
