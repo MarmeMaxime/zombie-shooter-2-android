@@ -21,7 +21,7 @@ Committer et pousser ne change rien pour eux. Quand une version est prête, et s
 powershell -ExecutionPolicy Bypass -File publier.ps1 1.2
 ```
 
-Le jeu est fabriqué et signé sur ce PC avec la clé du dossier `cle` (jamais dans le dépôt, à sauvegarder ailleurs), puis GitHub le publie dans les « releases ».
+Le jeu est fabriqué et signé sur ce PC avec la clé du dossier `cle` (jamais dans le dépôt, à sauvegarder ailleurs), puis GitHub le publie dans les « releases ». La version Java est prise à son dernier commit, pas dans son état du moment.
 
 ## Construire
 Le dossier `zombie-shooter-2-java` doit être juste à côté : ses classes, ses images et ses sons sont repris à chaque construction, sans être modifiés.

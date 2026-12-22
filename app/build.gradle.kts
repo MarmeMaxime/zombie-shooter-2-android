@@ -1,6 +1,7 @@
 plugins { id("com.android.application") }
 
-val code = rootProject.file("../zombie-shooter-2-java/code")
+// Le dossier Java d'à côté, tel qu'il est ; publier.ps1 donne à la place une copie de son dernier commit (-Pjeu=…)
+val code = file(providers.gradleProperty("jeu").getOrElse(rootProject.file("../zombie-shooter-2-java/code").path))
 
 android {
     namespace = "fr.marme.zombieshooter2"

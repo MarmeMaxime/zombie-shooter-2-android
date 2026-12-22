@@ -20,8 +20,18 @@ if ($Version -ne $ancienne) {
     Invoke-Git commit -q -m "Version $Version"
 }
 if (-not $env:JAVA_HOME) { $env:JAVA_HOME = "$env:ProgramFiles\Android\Android Studio\jbr" }
-& .\gradlew.bat --no-daemon --offline -q :app:assembleRelease
-if ($LASTEXITCODE -ne 0) { throw 'La fabrication a echoue. Rien n''est publie.' }
+# Le jeu Java tel qu'il est dans son dernier commit : ce qui est en cours dans son dossier ne part pas chez les joueurs
+$java = Join-Path $env:TEMP "zs2-java-$PID"
+New-Item -ItemType Directory $java | Out-Null
+try {
+    Invoke-Git -C ..\zombie-shooter-2-java -c core.autocrlf=false archive --format=zip -o "$java\jeu.zip" HEAD code/src code/ressources
+    New-Item -ItemType Directory "$java\jeu" | Out-Null
+    & "$env:SystemRoot\System32\tar.exe" -xf "$java\jeu.zip" -C "$java\jeu"
+    if ($LASTEXITCODE -ne 0) { throw 'La copie du jeu Java a echoue.' }
+    Write-Host "Jeu Java : $(& git -C ..\zombie-shooter-2-java log -1 --format='%h %s')"
+    & .\gradlew.bat --no-daemon --offline -q "-Pjeu=$java\jeu\code" :app:assembleRelease
+    if ($LASTEXITCODE -ne 0) { throw 'La fabrication a echoue. Rien n''est publie.' }
+} finally { Remove-Item -Recurse -Force $java }
 $apk = "$PSScriptRoot\app\build\outputs\apk\release\app-release.apk"
 Copy-Item $apk "$PSScriptRoot\Zombie Shooter 2.apk"
 
