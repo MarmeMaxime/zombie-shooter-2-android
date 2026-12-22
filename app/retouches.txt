@@ -80,6 +80,12 @@ Donnees.lire("langues")
 +++
 Donnees.lire("langues").avec(Donnees.lire("langues-android"))
 
+=== QuoiDeNeuf.java
+---
+Donnees.lire("nouveautes")
++++
+Donnees.lire("nouveautes-android")
+
 === EcranTitre.java
 ---
 ▶ Appuie sur une touche ou clique ◀
@@ -256,6 +262,10 @@ flux.readAllBytes()
 Anciens.tout(flux)
 
 === Son.java
+---
+nom.equals("bouton") || nom.equals("artifice") ? 0.5 : 1);
++++
+nom.equals("bouton") ? 0.5 : nom.equals("artifice") ? 0.3 : 1);   // (les effets sont deux fois plus forts ici : à 0.5, six feux d'artifice d'un coup s'écrasent)
 ---
 !nom.equals("hardcore") ? 1 : chemin.endsWith("5") ? 0.0825 : 0.05;
 +++

@@ -51,6 +51,7 @@ public final class Fenetre {
             relire();
             fond = new FondMenu();
             ecran = new EcranTitre(this);
+            MiseAJour.accueillir();
             Son.ambiance("menu");
             prevoir();
         });
@@ -73,6 +74,7 @@ public final class Fenetre {
         Manette.vibrations = Boolean.parseBoolean(Sauvegarde.lire("vibrations", "true"));
         MiseAJour.actives = Boolean.parseBoolean(Sauvegarde.lire("maj", "true"));
         Conseils.actifs = Boolean.parseBoolean(Sauvegarde.lire("conseils", "true"));
+        Confort.reduit = Boolean.parseBoolean(Sauvegarde.lire("confort", "false"));
         tactile.relire();
     }
     void choisirFichier(boolean ouvrir, String nom, Consumer<Path> suite) { Appli a = appli; if (a != null) a.choisirFichier(ouvrir, nom, suite); }
@@ -90,6 +92,7 @@ public final class Fenetre {
     void difficulte(boolean h) { hardcore = h; Sauvegarde.ecrire("hardcore", h); }
     /** Ouvre cette page dans le navigateur du téléphone. */
     void ouvrirPage(String adresse) { Appli a = appli; if (a != null) a.ouvrirPage(adresse); }
+    void partagerErreurs() { Appli a = appli; if (a != null) a.partagerErreurs(); }
     /** Rend la main au téléphone ; le jeu reste prêt derrière. */
     void quitter() { Sauvegarde.sauver(); Appli a = appli; if (a != null) a.runOnUiThread(() -> a.moveTaskToBack(true)); }
     /** Le geste ou le bouton « retour » du téléphone. */
@@ -112,7 +115,8 @@ public final class Fenetre {
             tactile.oublier();
             ui.annuler();
             ecran.perdreFocus();
-            Ecran partie = ecran instanceof Options o ? o.avant : ecran;
+            Ecran partie = ecran;
+            while (partie.dessous() != null) partie = partie.dessous();   // (les options ouvertes en pleine partie)
             if (partie instanceof EcranJeu j) j.fermer();
             Sauvegarde.sauver();
         });

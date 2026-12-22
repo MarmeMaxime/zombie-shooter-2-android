@@ -27,6 +27,11 @@
   "Prévenir des nouvelles versions : non": ["Tell me about new versions: no", "Avisar de nuevas versiones: no"],
   "TÉLÉCHARGER LA VERSION {a}": ["DOWNLOAD VERSION {a}", "DESCARGAR LA VERSIÓN {a}"],
   "La version {a} est sortie : elle se télécharge dans les options.": ["Version {a} is out: download it from the options.", "Ha salido la versión {a}: descárgala en las opciones."],
+  "Nouvelle barre du haut : tes vies en cœurs, et l'objectif lisible sur tous les décors.": ["New top bar: your lives as hearts, and an objective you can read on every background.", "Nueva barra superior: tus vidas en corazones y un objetivo legible en todos los escenarios."],
+  "Un bug ? « Signaler un problème », dans les options, t'aide à envoyer le fichier d'erreurs.": ["Found a bug? \"Report a problem\", in the options, helps you send the error file.", "¿Un fallo? «Informar de un problema», en las opciones, te ayuda a enviar el archivo de errores."],
+  "Le jeu a noté des erreurs : partage aussi ce fichier avec elle.": ["The game logged some errors: share this file with them too.", "El juego ha anotado errores: comparte también este archivo con ella."],
+  "PARTAGER LE FICHIER": ["SHARE THE FILE", "COMPARTIR EL ARCHIVO"],
+  "Mira et Lassie sont redessinées, et Kasane Teto est toute neuve : ses anglaises forent et ses explosions finissent en feu d'artifice.": ["Mira and Lassie have been redrawn, and Kasane Teto is brand new: her curls drill and her explosions end in fireworks.", "Mira y Lassie están redibujadas, y Kasane Teto es totalmente nueva: sus tirabuzones taladran y sus explosiones acaban en fuegos artificiales."],
   "Oups, une erreur : retour au menu.": ["Oops, an error: back to the menu.", "Vaya, un error: de vuelta al menú."],
   "Impossible de lire ou d'écrire ce fichier.": ["This file could not be read or written.", "No se ha podido leer o escribir este archivo."]
 }

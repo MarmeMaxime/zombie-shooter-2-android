@@ -2,6 +2,7 @@ package jeu;
 
 import static jeu.Dessin.*;
 import awt.Graphics2D;
+import java.nio.file.Files;
 import java.util.function.DoubleConsumer;
 
 /** Le son, les commandes au doigt et la langue. Ouvert depuis le menu ou depuis la partie : il revient d'où il vient. */
@@ -14,6 +15,7 @@ class Options extends EcranListe {
     Options(Fenetre f, Ecran avant) { super(f); this.avant = avant; }
     @Override public void dessinerFond(Graphics2D g, double dt) { avant.dessinerFond(g, avant instanceof Menu ? dt : 0); }
     @Override public void retour() { Sauvegarde.sauver(); f.montrer(avant); }
+    @Override public Ecran dessous() { return avant; }
 
     /** Trois touches de suite sur le titre : la console. */
     @Override public void clic(double x, double y) {
@@ -48,9 +50,13 @@ class Options extends EcranListe {
 
         sousTitre(ui, "AIDE", y + 20);
         y = bascule(ui, "Conseils du sergent : ", Conseils.actifs, "activés", "coupés", x, y + 30, l, () -> { Conseils.actifs = !Conseils.actifs; Sauvegarde.ecrire("conseils", Conseils.actifs); });
-
+        y = bascule(ui, "Secousses et flashs : ", Confort.reduit, "réduits", "normaux", x, y, l, () -> { Confort.reduit = !Confort.reduit; Sauvegarde.ecrire("confort", Confort.reduit); });
         y = bascule(ui, "Prévenir des nouvelles versions : ", MiseAJour.actives, "oui", "non", x, y, l, MiseAJour::basculer);
         if (MiseAJour.neuve != null) { ui.bouton("TÉLÉCHARGER LA VERSION " + MiseAJour.neuve, x + 16, y, l - 32, 40, 14.4, Ui.Style.PLEIN, () -> f.ouvrirPage(MiseAJour.LIEN)); y += 47; }
+
+        ui.bouton("Quoi de neuf ?", x + 16, y, (l - 38) / 2, 35, 13.6, Ui.Style.CONTOUR, () -> f.montrer(new QuoiDeNeuf(f, this)));
+        ui.bouton("Signaler un problème", x + 22 + (l - 38) / 2, y, (l - 38) / 2, 35, 13.6, Ui.Style.CONTOUR, () -> f.montrer(new Signaler()));
+        y += 42;
 
         // (une langue pas encore apprise n'apparaît pas du tout : c'est une surprise)
         sousTitre(ui, "LANGUE", y + 20);
@@ -65,6 +71,26 @@ class Options extends EcranListe {
         ui.texte(MiseAJour.etat(), ui.cx(), y + 14, 11.2, false, "#888888");
         return y + 24 - haut;
     }
+    /** Prépare l'envoi d'erreurs.txt : rien ne part sans que le joueur ait choisi à qui. */
+    private final class Signaler extends Menu {
+        private final boolean erreurs = Files.exists(Sauvegarde.erreurs());
+        Signaler() { super(Options.this.f); }
+        @Override public Ecran dessous() { return Options.this; }
+        @Override public void dessinerFond(Graphics2D g, double dt) { Options.this.dessinerFond(g, dt); }
+        @Override public void retour() { f.montrer(Options.this); }
+        @Override public void dessiner(Ui ui) {
+            ui.voile(0, 0, 0, 0.85);
+            double y = ui.carte(640, 314, "SIGNALER UN PROBLÈME", 32.5), x = ui.cx() - 300;
+            y = paragraphe(ui.g, "Raconte ce que tu faisais quand c'est arrivé à la personne qui t'a donné le jeu.", ui.cx(), y + 82, 570, 20, police(14.4, false, 0), Ui.BLANC, 0);
+            y = paragraphe(ui.g, erreurs ? "Le jeu a noté des erreurs : partage aussi ce fichier avec elle." : "Le jeu n'a noté aucune erreur : ton explication suffit. Une capture d'écran aide aussi.", ui.cx(), y + 30, 570, 20, police(14.4, false, 0), Ui.OR, 0);
+            ui.texte("Rien n'est envoyé tout seul.", ui.cx(), y + 32, 12, false, "#888888");
+            y = ui.cy() + 157 - 60;
+            ui.parDefaut();
+            if (erreurs) ui.bouton("PARTAGER LE FICHIER", x, y, 296, 42, 14.4, Ui.Style.PLEIN, f::partagerErreurs);
+            ui.bouton("RETOUR", erreurs ? x + 304 : x, y, erreurs ? 296 : 600, 42, 14.4, Ui.Style.CONTOUR, this::retour);
+        }
+    }
+
     private static void sousTitre(Ui ui, String t, double y) { texte(ui.g, t, ui.cx(), y, police(13.6, true, 2), "#ff6a6a", 0, null); }
     /** Un réglage qui a deux positions ; rend le y de la suite. */
     private static double bascule(Ui ui, String nom, boolean actif, String oui, String non, double x, double y, double l, Runnable action) {

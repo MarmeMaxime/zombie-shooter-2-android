@@ -22,13 +22,16 @@ final class MiseAJour {
     private static Consumer<Runnable> fil;         // Fenetre.faire : les annonces se font entre deux images
 
     static String etat() { return "Version " + VERSION; }
-    static void demarrer(Consumer<Runnable> filDuJeu) {
-        fil = filDuJeu;
+    /** Au lancement, avant que le joueur ne quitte l'écran titre : « Quoi de neuf ? » s'en charge, sinon une simple annonce. */
+    static void accueillir() {
         String vue = Sauvegarde.lire("versionVue", "");
         if (!vue.equals(VERSION)) {
             Sauvegarde.ecrire("versionVue", VERSION);
-            if (!vue.isEmpty()) Progres.annoncer("Le jeu est passé à la version " + VERSION);
+            if (!vue.isEmpty() && !QuoiDeNeuf.prevu()) Progres.annoncer("Le jeu est passé à la version " + VERSION);
         }
+    }
+    static void demarrer(Consumer<Runnable> filDuJeu) {
+        fil = filDuJeu;
         if (actives) chercher();
     }
     static void basculer() {

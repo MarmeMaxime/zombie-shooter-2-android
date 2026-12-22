@@ -1,6 +1,7 @@
 package jeu;
 
 import android.app.Activity;
+import android.content.ClipData;
 import android.content.Context;
 import android.content.Intent;
 import android.graphics.Rect;
@@ -184,6 +185,16 @@ public final class Appli extends Activity implements SurfaceHolder.Callback {
         runOnUiThread(() -> {
             try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(adresse))); }
             catch (android.content.ActivityNotFoundException e) { System.err.println("Pas de navigateur : " + e.getMessage()); }
+        });
+    }
+    /** Ouvre le menu de partage avec erreurs.txt : c'est le joueur qui choisit à qui l'envoyer. */
+    void partagerErreurs() {
+        runOnUiThread(() -> {
+            Intent i = new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_STREAM, Partage.ERREURS).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                .putExtra(Intent.EXTRA_SUBJECT, "Zombie Shooter 2")
+                .putExtra(Intent.EXTRA_TEXT, "Zombie Shooter 2, version " + MiseAJour.VERSION + ", Android " + Build.VERSION.RELEASE + ", " + Build.MODEL);
+            i.setClipData(ClipData.newRawUri("erreurs.txt", Partage.ERREURS));   // (c'est lui qui donne le droit de lire)
+            startActivity(Intent.createChooser(i, null));
         });
     }
     void clavier(boolean montrer) {

@@ -14,7 +14,7 @@ public final class Graphics2D {
     private static final Matrix DROITE = new Matrix();
     private final Canvas c;
     private final BufferedImage image;          // celle où l'on dessine (null : l'écran)
-    private final android.graphics.Paint fond = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG), trait = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG), photo = new android.graphics.Paint();
+    private final android.graphics.Paint fond = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG), trait = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG), photo = new android.graphics.Paint(0);   // (sans lissage des bords : il laissait une ligne claire entre le buste et les jambes)
     private final Matrix matrice = new Matrix();
     private AffineTransform t = new AffineTransform();
     private boolean bouge = true;               // la transformation a changé : à redire à la toile
