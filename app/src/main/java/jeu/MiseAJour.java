@@ -34,6 +34,10 @@ final class MiseAJour {
         fil = filDuJeu;
         if (actives) chercher();
     }
+    /** Dans le menu, en bas à gauche : de quoi la télécharger sans passer par les options. */
+    static void dessiner(Ui ui, Fenetre f) {
+        if (neuve != null) ui.colore("TÉLÉCHARGER LA " + neuve, ui.marge() + 12, ui.h - 54, 188, 38, 12.8, "#1a1608", Ui.OR, Ui.OR, () -> f.ouvrirPage(LIEN));
+    }
     static void basculer() {
         actives = !actives;
         Sauvegarde.ecrire("maj", actives);

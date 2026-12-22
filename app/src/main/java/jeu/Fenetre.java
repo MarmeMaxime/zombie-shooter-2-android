@@ -228,6 +228,7 @@ public final class Fenetre {
         // La console monte juste au-dessus du clavier de l'écran
         ui.commencer(g, l, h, dt, ecran instanceof Console && clavier > 0 ? Math.max(0, clavier - 0.14 * h) : 0, ecran instanceof EcranVestiaire);
         ecran.dessiner(ui);
+        if (ecran instanceof MenuPrincipal) MiseAJour.dessiner(ui, this);
         if (ecran instanceof EcranJeu j) tactile.dessiner(j, ui);
         ui.annonce(dt, ecran instanceof EcranJeu j ? j.sousLaBarre() : 0);
         g.setTransform(origine);

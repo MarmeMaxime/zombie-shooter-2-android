@@ -32,6 +32,11 @@
   "Le jeu a noté des erreurs : partage aussi ce fichier avec elle.": ["The game logged some errors: share this file with them too.", "El juego ha anotado errores: comparte también este archivo con ella."],
   "PARTAGER LE FICHIER": ["SHARE THE FILE", "COMPARTIR EL ARCHIVO"],
   "Mira et Lassie sont redessinées, et Kasane Teto est toute neuve : ses anglaises forent et ses explosions finissent en feu d'artifice.": ["Mira and Lassie have been redrawn, and Kasane Teto is brand new: her curls drill and her explosions end in fireworks.", "Mira y Lassie están redibujadas, y Kasane Teto es totalmente nueva: sus tirabuzones taladran y sus explosiones acaban en fuegos artificiales."],
+  "Qui vient ? Touche pour inviter ou renvoyer un monstre.": ["Who's coming? Tap to invite or dismiss a monster.", "¿Quién viene? Toca para invitar o echar a un monstruo."],
+  "Le camp du menu est vivant : tes personnages débloqués s'y promènent. Touche-les, ils ont des choses à dire.": ["The menu camp is alive: the characters you've unlocked wander around it. Tap them, they have things to say.", "El campamento del menú está vivo: los personajes que has desbloqueado pasean por él. Tócalos, tienen cosas que decir."],
+  "Quand une nouvelle version sort, un bouton du menu permet de la télécharger.": ["When a new version comes out, a button in the menu lets you download it.", "Cuando sale una versión nueva, un botón del menú permite descargarla."],
+  "TÉLÉCHARGER LA {a}": ["DOWNLOAD {a}", "DESCARGAR LA {a}"],
+  "Entre deux vagues, la boutique attend une seconde avant d'accepter un bouton : on ne la passe plus sans le vouloir.": ["Between two waves, the shop waits one second before accepting a button: no more skipping it by accident.", "Entre dos oleadas, la tienda espera un segundo antes de aceptar un botón: ya no te la saltas sin querer."],
   "Oups, une erreur : retour au menu.": ["Oops, an error: back to the menu.", "Vaya, un error: de vuelta al menú."],
   "Impossible de lire ou d'écrire ce fichier.": ["This file could not be read or written.", "No se ha podido leer o escribir este archivo."]
 }

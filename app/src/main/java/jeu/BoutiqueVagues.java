@@ -5,7 +5,8 @@ import awt.Graphics2D;
 
 /** La boutique entre deux vagues, étalée en largeur : sur un téléphone, celle de Windows serait trop petite à lire. */
 final class BoutiqueVagues {
-    static void dessiner(Ui ui, Partie p, Runnable suivante) {
+    /** prete : faux la première seconde ; on tirait encore, rien ne doit s'acheter ni la fermer. */
+    static void dessiner(Ui ui, Partie p, boolean prete, Runnable suivante) {
         Vagues v = p.vagues;
         Graphics2D g = ui.g;
         ui.voile(0, 0, 0, 0.8);
@@ -13,14 +14,14 @@ final class BoutiqueVagues {
         ui.texte("Une amélioration", x + l / 2, y + 63, 14.4, true, Ui.OR);
         int n = v.propositions.size();
         double la = (l - 10 * (n - 1)) / n;
-        for (int i = 0; i < n; i++) amelioration(ui, v, v.propositions.get(i), x + i * (la + 10), y + 74, la);
+        for (int i = 0; i < n; i++) amelioration(ui, v, prete, v.propositions.get(i), x + i * (la + 10), y + 74, la);
         ui.texte("Objets : ils servent une fois", d + ld / 2, y + 63, 14.4, true, Ui.OR);
         double h = (236.0 - 6 * (v.objets.size() - 1)) / v.objets.size();
-        for (int i = 0; i < v.objets.size(); i++) objet(ui, v, v.objets.get(i), d, y + 74 + i * (h + 6), ld, h);
+        for (int i = 0; i < v.objets.size(); i++) objet(ui, v, prete, v.objets.get(i), d, y + 74 + i * (h + 6), ld, h);
 
         boolean vie = p.viePossible();
         double yv = y + 248;
-        if (ui.zone(x, yv, l, 40, vie, () -> { if (p.acheterVie()) Son.effet("pouvoirPret"); })) rect(g, x, yv, l, 40, "#33290f");
+        if (ui.zone(x, yv, l, 40, vie && prete, () -> { if (p.acheterVie()) Son.effet("pouvoirPret"); })) rect(g, x, yv, l, 40, "#33290f");
         alpha(g, vie ? 1 : 0.45);
         ui.cadre(x, yv, l, 40, 2, Ui.BLANC);
         ui.emoji("vie", x + 21, yv + 20, 13.6);
@@ -30,12 +31,14 @@ final class BoutiqueVagues {
         ui.texte("Points : " + p.score, x + l / 2, y + 306, 14.4, true, Ui.OR);
         ui.texte(v.suite(), ui.cx(), y + 325, 12.8, true, "#8fc0ff");
         ui.parDefaut();
-        boolean survol = ui.zone(x, y + 334, 732, 42, true, suivante);
+        boolean survol = ui.zone(x, y + 334, 732, 42, prete, suivante) && prete;
+        alpha(g, prete ? 1 : 0.4);
         rect(g, x, y + 334, 732, 42, survol ? "#ff5a5a" : Ui.ROUGE);
         ui.texte("VAGUE SUIVANTE ▶", ui.cx(), y + 360.5, 19.2, true, Ui.BLANC);
+        alpha(g, 1);
     }
-    private static void amelioration(Ui ui, Vagues v, Vagues.Amelioration a, double x, double y, double l) {
-        boolean prise = a == v.choisie, possible = v.abordable(a), survol = ui.zone(x, y, l, 164, possible, () -> v.choisir(a)) && possible;
+    private static void amelioration(Ui ui, Vagues v, boolean prete, Vagues.Amelioration a, double x, double y, double l) {
+        boolean prise = a == v.choisie, possible = v.abordable(a), survol = ui.zone(x, y, l, 164, possible && prete, () -> v.choisir(a)) && possible && prete;
         double m = x + l / 2;
         alpha(ui.g, prise || possible ? 1 : v.choisie != null ? 0.3 : 0.45);
         if (prise || survol) rect(ui.g, x, y, l, 164, "#33290f");
@@ -47,9 +50,9 @@ final class BoutiqueVagues {
         ui.texte(prise ? "Acheté" : a.prix() == 0 ? "Gratuit" : a.prix() + " pts", m, y + 154, 13.6, true, !prise && v.choisie == null && !possible ? "#ff6b6b" : Ui.OR);
         alpha(ui.g, 1);
     }
-    private static void objet(Ui ui, Vagues v, Vagues.Objet o, double x, double y, double l, double h) {
+    private static void objet(Ui ui, Vagues v, boolean prete, Vagues.Objet o, double x, double y, double l, double h) {
         boolean pret = v.enService(o), possible = v.possible(o);
-        if (ui.zone(x, y, l, h, possible, () -> v.acheter(o)) && possible) rect(ui.g, x, y, l, h, "#33290f");
+        if (ui.zone(x, y, l, h, possible && prete, () -> v.acheter(o)) && possible && prete) rect(ui.g, x, y, l, h, "#33290f");
         alpha(ui.g, pret || possible ? 1 : 0.45);
         ui.cadre(x, y, l, h, 2, pret ? "#6fbf4a" : Ui.BLANC);
         ui.emoji(o.icone, x + 24, y + h / 2, 20);

@@ -30,6 +30,7 @@ final class Ui {
     // Le doigt : lequel, le bouton qu'il tient, d'où il est parti
     private int doigt = -1, presse = -1, dernierPresse = -1;
     private double departX, departY;
+    private boolean pret;             // le bouton tenu marchait déjà quand le doigt s'est posé
     private boolean defilant, collant;            // collant : le dernier bouton touché reste survolé (le vestiaire)
     private double aDefiler, vitesse;             // la liste : ce que le doigt vient de tirer, et son élan
     private long quand;
@@ -76,6 +77,7 @@ final class Ui {
         quand = t;
         vitesse = aDefiler = 0;
         presse = dernierPresse = vise();
+        pret = presse >= 0 && boutons.get(presse).actif;
         if (presse >= 0 && boutons.get(presse).reglage != null && boutons.get(presse).masque == null) { glisse = presse; glisser(); }
     }
     void bouger(int id, float px, float py, long t) {
@@ -106,7 +108,7 @@ final class Ui {
         if (!tape) return true;
         if (i < 0 || i >= boutons.size()) return !court;
         Bouton b = boutons.get(i);
-        if (distance(b) > TOLERANCE) return true;      // il a glissé ailleurs : on a changé d'avis
+        if (!pret || distance(b) > TOLERANCE) return true;      // il a glissé ailleurs : on a changé d'avis
         focus = i;
         if (b.reglage != null) regler(b, (sourisX - b.zone.x()) / b.zone.l()); else presser(b);
         return true;

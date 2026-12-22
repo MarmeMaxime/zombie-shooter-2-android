@@ -3,7 +3,7 @@
 ## ⬇️ [TÉLÉCHARGER LE JEU](https://github.com/MarmeMaxime/zombie-shooter-2-android/releases/latest/download/Zombie-Shooter-2.apk)
 
 Pour les téléphones Android (10 ou plus récent). Touche le lien **depuis le téléphone**, ouvre le fichier téléchargé, et autorise l'installation depuis ton navigateur quand Android le demande. (Le bouton vert « Code » ne donne pas le jeu, seulement son code.)
-Quand une nouvelle version sort, le jeu le dit, et un bouton des options la télécharge. Elle s'installe par-dessus l'ancienne et garde la progression.
+Quand une nouvelle version sort, le jeu le dit, et un bouton du menu la télécharge. Elle s'installe par-dessus l'ancienne et garde la progression.
 
 C'est le même jeu que la [version Windows](https://github.com/MarmeMaxime/zombie-shooter-2-java), avec des commandes au doigt.
 
