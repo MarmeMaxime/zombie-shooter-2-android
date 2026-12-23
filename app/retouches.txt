@@ -123,18 +123,6 @@ SÛR ? TOUCHE ENCORE
 clique sur un succès
 +++
 touche un succès
----
-        for (Succes s : Succes.LISTE) {
-            boolean ok = s.obtenu(),
-+++
-        java.util.Set<String> obtenus = Progres.liste("succes");   // une fois par image, pas une fois par ligne
-        for (Succes s : Succes.LISTE) {
-            boolean ok = obtenus.contains(s.id()),
----
-            if (survol && ok)
-+++
-            if (!ui.g.hitClip((int) x, (int) y, (int) l, 54)) { y += 57; continue; }   // plus haut ou plus bas que la liste
-            if (survol && ok)
 
 === EcranCaisses.java
 ---
@@ -258,14 +246,10 @@ survie(ui, 54), droite = points(ui, ui.l - 54);
 +++
 survie(ui, ui.marge() + 54), droite = points(ui, ui.bord() - 54);
 ---
-        x += l + 6;
-
-        boolean pret = p.pouvoir.pret();
+    private double pouvoir(Ui ui, double x) {
 +++
-        if (!Manette.branchee()) return x + l;   // au doigt, la jauge est déjà sur le bouton ★
-        x += l + 6;
-
-        boolean pret = p.pouvoir.pret();
+    private double pouvoir(Ui ui, double x) {
+        if (!Manette.branchee()) return x - 6;   // au doigt, la jauge est déjà sur le bouton ★
 ---
  pret ? Ui.OR : Ui.BLANC, " (" + Commande.POUVOIR.libelle() + ")", Ui.BLANC };
 +++
@@ -342,61 +326,6 @@ Anciens.remplacer(MOT.matcher(t), m -> crier(m.group()))
 
 === Dessin.java
 ---
-        StringBuilder ligne = new StringBuilder();
-        for (String mot : mots(t)) {
-            if (!ligne.isEmpty() && mesurer(g, ligne + " " + mot, f) > l) {
-                ecrire(g, ligne.toString(), x, y, f, c, cote, null);
-                y += interligne;
-                ligne.setLength(0);
-            }
-            if (!ligne.isEmpty()) ligne.append(' ');
-            ligne.append(mot);
-        }
-        ecrire(g, ligne.toString(), x, y, f, c, cote, null);
-        return y + interligne;
-+++
-        for (String ligne : couper(g, t, l, f)) { ecrire(g, ligne, x, y, f, c, cote, null); y += interligne; }
-        return y;
----
-        int n = 1;
-        String ligne = "";
-        for (String mot : mots(t)) {
-            String suite = ligne.isEmpty() ? mot : ligne + " " + mot;
-            if (!ligne.isEmpty() && mesurer(g, suite, f) > l) { n++; suite = mot; }
-            ligne = suite;
-        }
-        return n;
-    }
-+++
-        return couper(g, t, l, f).size();
-    }
-    private record Coupe(String texte, Font police, double largeur, double echelle) { }
-    private static final Map<Coupe, java.util.List<String>> COUPES = new HashMap<>();
-    /** Les lignes d'un paragraphe, gardées en mémoire : les recouper à chaque image ferait ramer les longues listes. */
-    private static java.util.List<String> couper(Graphics2D g, String t, double l, Font f) {
-        Coupe cle = new Coupe(Langue.traduire(t), f, l, g.getTransform().getScaleX());
-        java.util.List<String> lignes = COUPES.get(cle);
-        if (lignes != null) return lignes;
-        if (COUPES.size() > 1500) COUPES.clear();
-        lignes = new java.util.ArrayList<>();
-        String ligne = "";
-        for (String mot : mots(t)) {
-            String suite = ligne.length() == 0 ? mot : ligne + " " + mot;
-            if (ligne.length() > 0 && mesurer(g, suite, f) > l) { lignes.add(ligne); suite = mot; }
-            ligne = suite;
-        }
-        lignes.add(ligne);
-        COUPES.put(cle, lignes);
-        return lignes;
-    }
----
-        if (t.isEmpty()) return;
-        if (aDesEmojis(t)) {
-+++
-        if (t.isEmpty()) return;
-        if (g.getClip() != null && !g.hitClip(-10000, (int) (y - f.getSize2D() * 1.5) - 4, 30000, (int) (f.getSize2D() * 2.5) + 12)) return;   // plus haut ou plus bas que la liste
-        if (aDesEmojis(t)) {
----
 !suite.isEmpty()
 +++
 suite.length() > 0
@@ -412,3 +341,17 @@ l.toArray(new double[0][])
 l.toArray(double[][]::new)
 +++
 l.toArray(new double[0][])
+
+=== EcranRelais.java
+---
+        ui.texte(p.nom.toUpperCase(), m, y + 121, 15, true, Ui.BLANC);
++++
+        ui.texte(p.nom.toUpperCase(), m, y + 117, 15, true, Ui.BLANC);
+---
+x + 10, y + 132, 56, 30, 14,
++++
+x + 6, y + 125, 62, 42, 18,
+---
+x + CARTE - 66, y + 132, 56, 30, 14,
++++
+x + CARTE - 68, y + 125, 62, 42, 18,

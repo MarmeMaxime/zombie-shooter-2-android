@@ -1,6 +1,17 @@
 [
   { "version": "1.1.3", "textes": [
-    "Le Danseur a enfin sa fiche au bestiaire : il y a maintenant 20 monstres à découvrir."
+    "Nouveau mode, le Relais : toute l'équipe à la suite, une seule vie chacun, dans l'ordre que tu choisis. Il faut avoir débloqué au moins deux personnages.",
+    "En mode Relais, chacun a son mot à dire en entrant dans la partie.",
+    "Le Danseur a enfin sa fiche au bestiaire : il y a maintenant 20 monstres à découvrir.",
+    "Le Vétéran des Trois Collines prend vie : sa chèvre mâche, dort, lui tire le béret, décolle à chaque onde de choc et s'en plaint en bêlant.",
+    "Tous les personnages et toutes leurs tenues ont une nouvelle marche, deux fois plus fluide.",
+    "Mira a un vrai bikini en tenue de plage, et elle est mieux dessinée de face dans presque toutes ses tenues.",
+    "Le Prototype du labo s'anime : sa visière balaie, et pendant la rafale toute l'armure entre en surcharge, balles comprises.",
+    "La Renarde céleste aussi : sa queue ondule, une étoile file parfois derrière elle, et son orage fait pleuvoir des étoiles filantes, même en pleine nuit.",
+    "Six zombies sont redessinés : le Joggeur, la Pondeuse, l'Anti-émeute, l'Infirmier, le Boxeur et le Rampant. Une moustache et du ventre, des bigoudis, une vraie carrure, un brassard, des muscles de poids moyen, et un dos.",
+    "Le Sergent, le Commandant, Odette et Albert se tiennent mieux : fini les jambes en poteaux, et Odette ne se cache plus derrière ses propres phrases.",
+    "Deux défis de points, chez le Soldat et chez Brutus, ne pouvaient jamais avancer : c'est réparé.",
+    "Fini le petit blocage quand un grand titre s'affiche en pleine partie."
   ] },
   { "version": "1.1.2", "textes": [
     "Deux nouveaux modes : les quatre boss à la chaîne, contre la montre, et la partie sur mesure, avec les monstres de ton choix.",

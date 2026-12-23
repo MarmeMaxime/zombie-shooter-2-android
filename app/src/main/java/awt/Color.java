@@ -6,6 +6,7 @@ public final class Color implements Paint {
     final int argb;
 
     public Color(int rvb) { argb = 0xff000000 | rvb; }
+    public Color(int arvb, boolean opacite) { argb = opacite ? arvb : 0xff000000 | arvb; }
     public Color(int r, int v, int b) { this(r, v, b, 255); }
     public Color(int r, int v, int b, int a) { argb = a << 24 | r << 16 | v << 8 | b; }
     public static Color decode(String hexa) { return new Color(Integer.decode(hexa)); }

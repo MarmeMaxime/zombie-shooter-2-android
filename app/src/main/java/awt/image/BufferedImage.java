@@ -9,18 +9,19 @@ import awt.Image;
 public final class BufferedImage extends Image {
     public static final int TYPE_INT_RGB = 1, TYPE_INT_ARGB = 2, TYPE_INT_ARGB_PRE = 3;
     private final Bitmap bitmap;
+    private final int largeur, hauteur;                  // (les redemander au Bitmap pour chaque pixel coûte cher)
     private final boolean opaque;
     private int[] pixels;
     private boolean tableauNeuf, bitmapNeuf = true;      // lequel des deux a été changé en dernier
 
     public BufferedImage(int l, int h, int type) {
-        bitmap = Bitmap.createBitmap(l, h, Bitmap.Config.ARGB_8888);
+        bitmap = Bitmap.createBitmap(l, h, Bitmap.Config.ARGB_8888); largeur = l; hauteur = h;
         opaque = type == TYPE_INT_RGB;
         if (opaque) { bitmap.eraseColor(0xff000000); bitmap.setHasAlpha(false); }
     }
-    public BufferedImage(Bitmap b) { bitmap = b; opaque = false; }
-    public int getWidth() { return bitmap.getWidth(); }
-    public int getHeight() { return bitmap.getHeight(); }
+    public BufferedImage(Bitmap b) { bitmap = b; largeur = b.getWidth(); hauteur = b.getHeight(); opaque = false; }
+    public int getWidth() { return largeur; }
+    public int getHeight() { return hauteur; }
 
     /** Le Bitmap, à jour. */
     public Bitmap bitmap() {
@@ -33,13 +34,13 @@ public final class BufferedImage extends Image {
     }
     /** On vient de dessiner dedans : le tableau est périmé. */
     public void dessinee() { bitmapNeuf = true; }
-    private int[] lire() {
+    int[] lire() {
         if (pixels == null) pixels = new int[getWidth() * getHeight()];
         if (bitmapNeuf) { bitmapNeuf = false; bitmap.getPixels(pixels, 0, getWidth(), 0, 0, getWidth(), getHeight()); }
         return pixels;
     }
-    public int getRGB(int x, int y) { return lire()[y * getWidth() + x]; }
-    public void setRGB(int x, int y, int c) { lire()[y * getWidth() + x] = c; tableauNeuf = true; }
+    public int getRGB(int x, int y) { return lire()[y * largeur + x]; }
+    public void setRGB(int x, int y, int c) { lire()[y * largeur + x] = c; tableauNeuf = true; }
     /** Les pixels eux-mêmes, à changer directement. */
     public int[] pixels() { lire(); tableauNeuf = true; return pixels; }
     public Graphics2D createGraphics() { return new Graphics2D(new Canvas(bitmap()), this); }

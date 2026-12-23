@@ -37,6 +37,7 @@
   "Quand une nouvelle version sort, un bouton du menu permet de la télécharger.": ["When a new version comes out, a button in the menu lets you download it.", "Cuando sale una versión nueva, un botón del menú permite descargarla."],
   "TÉLÉCHARGER LA {a}": ["DOWNLOAD {a}", "DESCARGAR LA {a}"],
   "Entre deux vagues, la boutique attend une seconde avant d'accepter un bouton : on ne la passe plus sans le vouloir.": ["Between two waves, the shop waits one second before accepting a button: no more skipping it by accident.", "Entre dos oleadas, la tienda espera un segundo antes de aceptar un botón: ya no te la saltas sin querer."],
+  "Fini le petit blocage quand un grand titre s'affiche en pleine partie.": ["No more brief freeze when a big title appears in the middle of a game.", "Se acabó el pequeño bloqueo cuando aparece un título grande en plena partida."],
   "Oups, une erreur : retour au menu.": ["Oops, an error: back to the menu.", "Vaya, un error: de vuelta al menú."],
   "Impossible de lire ou d'écrire ce fichier.": ["This file could not be read or written.", "No se ha podido leer o escribir este archivo."]
 }
