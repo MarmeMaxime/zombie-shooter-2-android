@@ -127,7 +127,7 @@ public final class Fenetre {
     void poser(int id, float x, float y, long t) {
         if (ecran instanceof EcranTitre e) { e.touche(0, true); return; }
         if (ecran instanceof EcranJeu j && j.jouable() && !ui.vise(x, y)) { tactile.poser(j, id, x, y); return; }
-        if (System.nanoTime() - finJeu < 500_000_000L && !(ecran instanceof EcranJeu j && j.jouable())) return;   // il tirait encore : ce doigt n'était pas pour le menu qui vient de s'ouvrir
+        if (System.nanoTime() - finJeu < 1e9 * (ecran instanceof EcranJeu j ? j.attente() : 0.5) && !(ecran instanceof EcranJeu j && j.jouable())) return;   // il tirait encore : ce doigt n'était pas pour le menu qui vient de s'ouvrir
         ui.poser(id, x, y, t);
     }
     void bouger(int id, float x, float y, long t) { if (!tactile.bouger(id, x, y)) ui.bouger(id, x, y, t); }

@@ -45,6 +45,11 @@ final class Ui {
     /** Le bord droit, sans ce que cache la caméra. */
     double bord() { return l - marge; }
     double echelle() { return echelle; }
+    /** Le doigt, aux mesures de la carte affichée (même rétrécie). */
+    double doigtX() { return cx() + (sourisX - cx()) / reduction; }
+    double doigtY() { return cy() + (sourisY - cy()) / reduction; }
+    /** On joue aux flèches, pas au doigt. */
+    boolean auClavier() { return clavier; }
     double x(float pixels) { return pixels / echelle; }
     double y(float pixels) { return (pixels + montee) / echelle; }
 

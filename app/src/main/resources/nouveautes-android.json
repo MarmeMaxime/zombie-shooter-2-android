@@ -1,4 +1,11 @@
 [
+  { "version": "1.1.4", "textes": [
+    "Nouveau mode Boxe, sur le ring de Gégé : seul contre un bot, en normal ou en hardcore. Le Soldat, Mira, Lassie et Brutus y montent dans toutes leurs tenues, chacun avec son uppercut.",
+    "En boxe, un pouce tient la garde et glisse vers l'esquive, l'autre donne les trois coups. Une esquive au bon moment ouvre l'adversaire, et une garde trop longue finit par casser.",
+    "Le train fantôme passe aussi en mode Classique : écarte-toi des rails quand il klaxonne.",
+    "La partie sur mesure a 17 règles bizarres à mélanger : zombies géants, popcorn, savonnette, ricochet, un, deux, trois, soleil…",
+    "La boutique de Monsieur Andrée prend vie, et sa réserve de café aussi : la caisse gigote, il réagit à ce que tu gagnes, et on peut toucher à tout."
+  ] },
   { "version": "1.1.3", "textes": [
     "Nouveau mode, le Relais : toute l'équipe à la suite, une seule vie chacun, dans l'ordre que tu choisis. Il faut avoir débloqué au moins deux personnages.",
     "En mode Relais, chacun a son mot à dire en entrant dans la partie.",

@@ -17,6 +17,7 @@ public final class AffineTransform {
         translate(t.e, t.f);
         a = na; b = nb; c = nc; d = nd;
     }
+    public boolean identite() { return a == 1 && b == 0 && c == 0 && d == 1 && e == 0 && f == 0; }
     public double getScaleX() { return a; }
     public double getScaleY() { return d; }
     public double getShearX() { return c; }

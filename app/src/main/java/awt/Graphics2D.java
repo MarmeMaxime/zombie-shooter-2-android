@@ -18,6 +18,7 @@ public final class Graphics2D {
     private final Matrix matrice = new Matrix();
     private AffineTransform t = new AffineTransform();
     private boolean bouge = true;               // la transformation a changé : à redire à la toile
+    private boolean aPeindre;                   // la couleur ou l'opacité aussi : seulement au prochain dessin, car ça coûte cher
     private int depart;
     private Decoupe decoupe;
     private Color couleur = Color.BLACK;
@@ -48,7 +49,8 @@ public final class Graphics2D {
     public Canvas toile() { preparer(); return c; }
     /** Avant chaque dessin. */
     private void preparer() {
-        if (image != null) image.dessinee();
+        if (aPeindre) { aPeindre = false; peindre(); }
+        if (image != null) { image.bitmap(); image.dessinee(); }
         if (bouge) { t.vers(matrice); c.setMatrix(matrice); bouge = false; }
     }
     private void peindre() {
@@ -61,9 +63,9 @@ public final class Graphics2D {
     }
 
     /* ---------- Réglages ---------- */
-    public void setColor(Color x) { if (x == null) return; couleur = x; peinture = x; peindre(); }
-    public void setPaint(Paint x) { if (x instanceof Color k) couleur = k; peinture = x; peindre(); }
-    public void setComposite(AlphaComposite x) { melange = x; peindre(); }
+    public void setColor(Color x) { if (x == null) return; couleur = x; peinture = x; aPeindre = true; }
+    public void setPaint(Paint x) { if (x instanceof Color k) couleur = k; peinture = x; aPeindre = true; }
+    public void setComposite(AlphaComposite x) { melange = x; aPeindre = true; }
     public void setFont(Font f) { police = f; }
     public void setStroke(BasicStroke s) {
         trait.setStrokeWidth(s.epaisseur);
@@ -103,6 +105,7 @@ public final class Graphics2D {
         bouge = true;
         decoupe = d;
     }
+    public void clipRect(int x, int y, int l, int h) { clip(new Rectangle(x, y, l, h)); }
     public void clip(Shape s) {
         Path p = new Path(s.chemin());
         t.vers(matrice);
@@ -128,9 +131,32 @@ public final class Graphics2D {
         else if (s instanceof Ellipse2D e) c.drawOval((float) e.x, (float) e.y, (float) (e.x + e.l), (float) (e.y + e.h), p);
         else c.drawPath(s.chemin(), p);
     }
-    public void fillRect(int x, int y, int l, int h) { if (l <= 0 || h <= 0) return; preparer(); c.drawRect(x, y, x + l, y + h, fond); }
+    /** Dans une image sans transparence, sans découpe ni agrandissement : on écrit dans ses pixels sans déranger la toile (les scènes peintes point par point). */
+    private boolean direct() { return image != null && image.opaque() && decoupe == null && melange.mode == null && t.identite(); }
+    private void remplir(int x, int y, int l, int h, int c, int a) {
+        int large = image.getWidth(), x0 = Math.max(0, x), x1 = Math.min(large, x + l), y1 = Math.min(image.getHeight(), y + h);
+        if (a == 0 || x0 >= x1) return;
+        int[] q = image.pixels();
+        int r = (c >> 16 & 255) * a, v = (c >> 8 & 255) * a, b = (c & 255) * a, reste = 255 - a;
+        for (int j = Math.max(0, y); j < y1; j++) {
+            if (a == 255) { java.util.Arrays.fill(q, j * large + x0, j * large + x1, c | 0xff000000); continue; }
+            for (int i = j * large + x0, fin = j * large + x1; i < fin; i++) {
+                int d = q[i];
+                q[i] = 0xff000000 | (r + (d >> 16 & 255) * reste + 127) / 255 << 16 | (v + (d >> 8 & 255) * reste + 127) / 255 << 8 | (b + (d & 255) * reste + 127) / 255;
+            }
+        }
+    }
+    public void fillRect(int x, int y, int l, int h) {
+        if (l <= 0 || h <= 0) return;
+        if (peinture instanceof Color k && direct()) { remplir(x, y, l, h, k.argb, Math.round(k.getAlpha() * melange.alpha)); return; }
+        preparer(); c.drawRect(x, y, x + l, y + h, fond);
+    }
     public void drawString(String s, float x, float y) { preparer(); police.ecrire(c, s, x, y, fond); }
-    public void drawImage(Image i, int x, int y, Object rien) { drawImage(i, AffineTransform.getTranslateInstance(x, y), rien); }
+    public void drawImage(Image i, int x, int y, Object rien) {
+        if (x == 0 && y == 0 && melange.alpha == 1 && i instanceof BufferedImage b && b.opaque() && b.getWidth() == largeurImage() && direct() && b.getHeight() == image.getHeight()) { image.copier(b); return; }
+        drawImage(i, AffineTransform.getTranslateInstance(x, y), rien);
+    }
+    private int largeurImage() { return image == null ? 0 : image.getWidth(); }
     public void drawImage(Image i, int x, int y, int l, int h, Object rien) { BufferedImage b = (BufferedImage) i; drawImage(i, new AffineTransform((double) l / b.getWidth(), 0, 0, (double) h / b.getHeight(), x, y), rien); }
     public void drawImage(Image i, AffineTransform ou, Object rien) {
         preparer();

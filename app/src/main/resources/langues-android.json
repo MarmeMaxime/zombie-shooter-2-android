@@ -39,5 +39,17 @@
   "Entre deux vagues, la boutique attend une seconde avant d'accepter un bouton : on ne la passe plus sans le vouloir.": ["Between two waves, the shop waits one second before accepting a button: no more skipping it by accident.", "Entre dos oleadas, la tienda espera un segundo antes de aceptar un botón: ya no te la saltas sin querer."],
   "Fini le petit blocage quand un grand titre s'affiche en pleine partie.": ["No more brief freeze when a big title appears in the middle of a game.", "Se acabó el pequeño bloqueo cuando aparece un título grande en plena partida."],
   "Oups, une erreur : retour au menu.": ["Oops, an error: back to the menu.", "Vaya, un error: de vuelta al menú."],
-  "Impossible de lire ou d'écrire ce fichier.": ["This file could not be read or written.", "No se ha podido leer o escribir este archivo."]
+  "Impossible de lire ou d'écrire ce fichier.": ["This file could not be read or written.", "No se ha podido leer o escribir este archivo."],
+  "Le gros gant": ["The big glove", "El guante grande"],
+  "Le petit gant": ["The small glove", "El guante pequeño"],
+  "La flèche": ["The arrow", "La flecha"],
+  "Le bouclier, tenu": ["The shield, held", "El escudo, sin soltar"],
+  "★, jauge pleine": ["★, when full", "★, si está llena"],
+  "RAPIDE": ["QUICK", "RÁPIDO"],
+  "LOURD": ["HEAVY", "FUERTE"],
+  "GARDE": ["GUARD", "GUARDIA"],
+  "UPPERCUT": ["UPPERCUT", "UPPERCUT"],
+  "Nouveau mode Boxe, sur le ring de Gégé : seul contre un bot, en normal ou en hardcore. Le Soldat, Mira, Lassie et Brutus y montent dans toutes leurs tenues, chacun avec son uppercut.": ["New Boxing mode, in Gégé's ring: alone against a bot, in normal or hardcore. The Soldier, Mira, Lassie and Brutus step in wearing all their outfits, each with their own uppercut.", "Nuevo modo Boxeo, en el ring de Gégé: a solas contra un bot, en normal o en hardcore. El Soldado, Mira, Lassie y Brutus suben con todos sus trajes, cada uno con su uppercut."],
+  "En boxe, un pouce tient la garde et glisse vers l'esquive, l'autre donne les trois coups. Une esquive au bon moment ouvre l'adversaire, et une garde trop longue finit par casser.": ["In boxing, one thumb holds the guard and slides up to dodge, the other throws the three punches. A well-timed dodge opens up your opponent, and a guard held too long ends up breaking.", "En el boxeo, un pulgar mantiene la guardia y se desliza para esquivar, el otro da los tres golpes. Una esquiva a tiempo abre al rival, y una guardia demasiado larga acaba rompiéndose."],
+  "Le train fantôme passe aussi en mode Classique : écarte-toi des rails quand il klaxonne.": ["The ghost train now runs in Classic mode too: get off the tracks when it honks.", "El tren fantasma pasa también en el modo Clásico: apártate de las vías cuando pite."]
 }

@@ -9,19 +9,20 @@ import java.util.HashMap;
 import java.util.Map;
 
 /** Les commandes au doigt pendant une partie. D'un côté le pouce qui déplace : il se pose où il veut et le perso suit son mouvement.
- *  De l'autre, tout l'écran tire tant qu'on appuie, sauf les boutons du pouvoir et de la vie. */
+ *  De l'autre, tout l'écran tire tant qu'on appuie, sauf les boutons du pouvoir et de la vie.
+ *  Sur le ring contre le bot, cinq boutons : la garde et l'esquive d'un côté, les trois coups de l'autre. */
 final class Tactile {
-    private enum Role { BOUGER, TIRER, POUVOIR, VIE }
-    private static final class Doigt { Role role; double x, y, departX, departY, vuY; boolean neuf = true; }
+    private enum Role { BOUGER, TIRER, POUVOIR, VIE, GARDE, ESQUIVE, COUP }
+    private static final class Doigt { Role role; double x, y, departX, departY, vuY; boolean neuf = true; Commande coup; }
     private static final double REPOS = 4, TRAINE = 18, RETARD = 30;   // les gestes du pouce, en unités de l'interface (RETARD : du monde)
-    private static final double PART = 0.42, TIR = 43, POUVOIR = 31, VIE = 25;   // la part de l'écran pour bouger, et les rayons des boutons
+    private static final double PART = 0.42, TIR = 43, POUVOIR = 31, VIE = 25, GARDE = 44, ESQUIVE = 32, LOURD = 33;   // la part de l'écran pour bouger, et les rayons des boutons
 
     static boolean joystick = true, gaucher;
     static double sensibilite = 1.4;
     private final Map<Integer, Doigt> doigts = new HashMap<>();
     private Ui ui;                                // les mesures de la dernière image
     private double cible, contraire, appris, t, dernierAxe, dernierVoulu;
-    private boolean tenait;
+    private boolean tenait, miroir;               // miroir : le perso est de l'autre côté, ses commandes aussi
 
     void relire() {
         joystick = Boolean.parseBoolean(Sauvegarde.lire("tactile.joystick", "true"));
@@ -31,13 +32,18 @@ final class Tactile {
     }
 
     /* ---------- Où sont les boutons (en unités de l'interface) ---------- */
-    private double cote(double x) { return gaucher ? ui.l - x : x; }
+    private double cote(double x) { return gaucher != miroir ? ui.l - x : x; }
     private double tirX() { return cote(ui.bord() - 74); }
     private double tirY() { return ui.h - 76; }
     private double pouvoirX() { return cote(ui.bord() - 164); }
     private double pouvoirY() { return ui.h - 50; }
     private double vieX() { return cote(ui.bord() - 52); }
     private double vieY() { return ui.h - 172; }
+    private double gardeX() { return cote(ui.marge() + 84); }
+    private double gardeY() { return ui.h - 72; }
+    private double esquiveY() { return ui.h - 158; }              // juste au-dessus de la garde : on glisse de l'une à l'autre
+    private double lourdX() { return cote(ui.bord() - 58); }
+    private double lourdY() { return ui.h - 162; }
     private static boolean vieAVendre(EcranJeu j) { return !j.vagues() && !j.partie().regle().toutSeule() && j.partie().viePossible(); }
     private static boolean dans(double x, double y, double cx, double cy, double r) { return Math.hypot(x - cx, y - cy) <= r + 9; }   // (un peu plus large que le dessin)
 
@@ -46,6 +52,7 @@ final class Tactile {
         if (ui == null) return;
         Doigt d = new Doigt();
         d.x = d.departX = ui.x(px); d.y = d.departY = d.vuY = ui.y(py);
+        if (j.surLeRing()) { frapper(j, d); if (d.role != null) doigts.put(id, d); return; }
         if (dans(d.x, d.y, pouvoirX(), pouvoirY(), POUVOIR)) { d.role = Role.POUVOIR; if (j.enJeu()) j.manette(Manette.Bouton.X); }
         else if (vieAVendre(j) && dans(d.x, d.y, vieX(), vieY(), VIE)) { d.role = Role.VIE; if (j.enJeu()) j.manette(Manette.Bouton.Y); }
         else {
@@ -53,6 +60,32 @@ final class Tactile {
             if (d.role == Role.BOUGER) doigts.values().removeIf(q -> q.role == Role.BOUGER);   // le dernier posé commande
         }
         doigts.put(id, d);
+    }
+    /** Sur le ring : tout part dès que le doigt se pose, et un doigt un peu à côté va au bouton le plus proche. */
+    private void frapper(EcranJeu j, Doigt d) {
+        if (cote(d.x) < ui.l * PART) {
+            if (d.y < ui.h * 0.4) return;
+            d.role = Role.GARDE;
+            if (d.y < (gardeY() - GARDE + esquiveY() + ESQUIVE) / 2) esquiver(j, d);
+            return;
+        }
+        double rapide = Math.hypot(d.x - tirX(), d.y - tirY()) - TIR, lourd = Math.hypot(d.x - lourdX(), d.y - lourdY()) - LOURD, uppercut = Math.hypot(d.x - pouvoirX(), d.y - pouvoirY()) - POUVOIR;
+        double proche = Math.min(rapide, Math.min(lourd, uppercut));
+        if (proche > 40) return;
+        d.role = Role.COUP;
+        d.coup = proche == rapide ? Commande.TIR : proche == lourd ? Commande.VIE : Commande.POUVOIR;
+        j.geste(d.coup, true);
+    }
+    private static void esquiver(EcranJeu j, Doigt d) { d.role = Role.ESQUIVE; j.geste(Commande.HAUT, true); }
+    /** Le pouce de la défense glisse de la garde à l'esquive, et revient. */
+    private void defendre(EcranJeu j) {
+        for (Doigt d : doigts.values()) {
+            if (d.role == Role.GARDE && Math.hypot(d.x - gardeX(), d.y - esquiveY()) < ESQUIVE) esquiver(j, d);
+            else if (d.role == Role.ESQUIVE && Math.hypot(d.x - gardeX(), d.y - gardeY()) < GARDE) d.role = Role.GARDE;
+        }
+        boolean tient = doigt(Role.GARDE) != null;
+        if (tient || tenait) j.geste(Commande.BAS, tient);
+        tenait = tient;
     }
     boolean bouger(int id, float px, float py) {
         Doigt d = doigts.get(id);
@@ -71,6 +104,7 @@ final class Tactile {
         Partie p = j.partie();
         Doigt d = doigt(Role.BOUGER);
         if (!j.enJeu()) { if (d != null) d.neuf = true; tenait = false; return; }   // un pouce déjà posé servira dès la reprise
+        if (j.surLeRing()) { defendre(j); return; }
         boolean avance = false;
         double avant = dernierAxe;
         dernierAxe = 0;
@@ -92,25 +126,27 @@ final class Tactile {
     }
     /** Le perso va où le pouce l'emmène, à sa vitesse ; dès que le pouce repart dans l'autre sens, il fait demi-tour. */
     private double suivre(Doigt d, Partie p, double echelle) {
-        double pas = (d.y - d.vuY) * ui.echelle() / echelle * sensibilite, y = p.joueur.y;
+        double pas = (d.y - d.vuY) * ui.echelle() / echelle * sensibilite * (p.a(Bizarrerie.INVERSE) ? -1 : 1), y = p.joueur.y;
         d.vuY = d.y;
         double reste = cible - y;
         if (pas * reste < 0) { if (Math.abs(contraire += pas) > 5) { cible = y; contraire = 0; } } else if (pas != 0) contraire = 0;
         cible = Monde.borner(cible + pas, Math.max(Monde.Y_MIN, y - RETARD), Math.min(Monde.Y_MAX, y + RETARD));   // le pouce va plus vite que lui : il s'arrête quand même juste après
         reste = cible - y;
         if (Math.abs(reste) < (dernierVoulu == 0 ? 4 : 0.8)) return dernierVoulu = 0;   // arrêté, il ne repart pas pour un frémissement
-        boolean glisse = Triche.inverse || Vertige.ivresse(p) > 0;               // (ivre, il réagit en retard : on freine avant)
+        boolean inverse = Triche.inverse || p.a(Bizarrerie.INVERSE), glisse = Triche.inverse || p.a(Bizarrerie.SAVONNETTE) || Vertige.ivresse(p) > 0;               // (ivre, il réagit en retard : on freine avant)
         double axe = Monde.borner(reste / (p.joueur.vitesse * (glisse ? 0.25 : 0.06 * Triche.vitesse)), -1, 1);
         dernierVoulu = reste;
-        return Triche.inverse ? -axe : axe;
+        return inverse ? -axe : axe;
     }
 
     /* ---------- Le dessin ---------- */
     void dessiner(EcranJeu j, Ui ui) {
         this.ui = ui;
+        miroir = j.partie().a(Bizarrerie.MIROIR);
         if (!j.jouable() || Manette.branchee() && doigts.isEmpty()) return;      // avec une vraie manette, l'écran reste libre
         Graphics2D g = ui.g;
         Partie p = j.partie();
+        if (j.surLeRing()) { ring(g, j.boxeur()); return; }
         boolean boxe = p.regle().toutSeule();
         pouce(g, p, boxe);
 
@@ -141,6 +177,41 @@ final class Tactile {
             ui.emoji("vie", x, y - 5, 16);
             ui.texte("-" + p.prixVie, x, y + 16, 10, true, "#7dff9a");
         }
+    }
+    private boolean donne(Commande c) { for (Doigt d : doigts.values()) if (d.role == Role.COUP && d.coup == c) return true; return false; }
+    /** Les cinq boutons de la boxe (b nul : le combat n'a pas commencé, ou il est fini). */
+    private void ring(Graphics2D g, Combat.Boxeur b) {
+        alpha(g, b == null ? 0.5 : 1);
+        boolean garde = doigt(Role.GARDE) != null;
+        gant(g, "u1f6e1", "GARDE", gardeX(), gardeY(), GARDE, 30, garde, new Color(60, 140, 255, 130));
+        if (b != null && b.souffle < 0.995) {                                 // ce qui reste avant que la garde casse, autour du pouce
+            g.setColor(b.souffle < 0.35 ? new Color(255, 80, 60) : new Color(120, 200, 255));
+            anneau(g, gardeX(), gardeY(), GARDE + 5, Math.max(0, b.souffle));
+        }
+        gant(g, "", "ESQUIVE", gardeX(), esquiveY(), ESQUIVE, 0, doigt(Role.ESQUIVE) != null, new Color(255, 210, 60, 130));
+        fleche(g, gardeX(), esquiveY() - 6, -Math.PI / 2, doigt(Role.ESQUIVE) != null);
+        gant(g, "u1f94a", "RAPIDE", tirX(), tirY(), TIR, 32, donne(Commande.TIR), new Color(255, 51, 51, 130));
+        gant(g, "u1f94a", "LOURD", lourdX(), lourdY(), LOURD, 22, donne(Commande.VIE), new Color(255, 120, 30, 150));
+
+        double x = pouvoirX(), y = pouvoirY(), part = b == null ? 0 : Monde.borner(b.jauge / Combat.JAUGE, 0, 1);
+        boolean pret = part >= 1;
+        double r = POUVOIR * (pret ? 1 + 0.05 * Math.sin(t * 7) : 1);
+        if (pret) for (int k = 4; k > 0; k--) { g.setColor(new Color(255, 210, 60, 26)); ovale(g, x, y, r + k * 3, r + k * 3); }
+        rond(g, x, y, r, pret ? new Color(150, 105, 0, 190) : new Color(0, 0, 0, 90), new Color(255, 255, 255, 70));
+        if (part > 0) { g.setColor(new Color(255, 210, 60, 235)); anneau(g, x, y, r - 1, part); }
+        g.setColor(pret ? new Color(255, 225, 110, 255) : new Color(255, 255, 255, 120));
+        etoile(g, x, y - 5, pret ? 18 : 16);
+        ui.texte("UPPERCUT", x, y + 20, 8.5, true, pret ? "#ffe16e" : "#dddddd");
+        alpha(g, 1);
+    }
+    private void gant(Graphics2D g, String icone, String nom, double x, double y, double r, double taille, boolean appuye, Color allume) {
+        rond(g, x, y, appuye ? r - 2 : r, appuye ? allume : new Color(0, 0, 0, 90), new Color(255, 255, 255, appuye ? 230 : 150));
+        if (!icone.isEmpty()) ui.emoji(icone, x, y - r * 0.18, taille);
+        ui.texte(nom, x, y + r * 0.68, r > 40 ? 10.5 : 9.5, true, Ui.BLANC);
+    }
+    private static void anneau(Graphics2D g, double x, double y, double r, double part) {
+        trait(g, 4);
+        g.draw(new Arc2D.Double(x - r, y - r, 2 * r, 2 * r, 90, -359.9 * part, Arc2D.OPEN));
     }
     /** Là où glisse le pouce : sous lui s'il est posé, sinon un repère, qui s'efface quand on a compris. */
     private void pouce(Graphics2D g, Partie p, boolean boxe) {

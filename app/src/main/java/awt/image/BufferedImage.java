@@ -34,6 +34,16 @@ public final class BufferedImage extends Image {
     }
     /** On vient de dessiner dedans : le tableau est périmé. */
     public void dessinee() { bitmapNeuf = true; }
+    /** Sans transparence. */
+    public boolean opaque() { return opaque; }
+    /** Reprend tous les pixels d'une image de la même taille. */
+    public void copier(BufferedImage b) {
+        int[] source = b.lire();
+        if (pixels == null) pixels = new int[source.length];
+        System.arraycopy(source, 0, pixels, 0, source.length);
+        bitmapNeuf = false;
+        tableauNeuf = true;
+    }
     int[] lire() {
         if (pixels == null) pixels = new int[getWidth() * getHeight()];
         if (bitmapNeuf) { bitmapNeuf = false; bitmap.getPixels(pixels, 0, getWidth(), 0, 0, getWidth(), getHeight()); }
