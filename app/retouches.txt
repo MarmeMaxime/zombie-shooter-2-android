@@ -525,10 +525,6 @@ x + 81, y + 244, 68, 40, 17,
 
 === Succes.java
 ---
-() -> Progres.liste("persosDebloques").size()
-+++
-() -> (int) java.util.Arrays.stream(Perso.values()).filter(Campagne::debloque).count()
----
     boolean cache() { return (
 +++
     boolean cache() { return DEUX.contains(id) && !obtenu() || (
