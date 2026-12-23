@@ -127,15 +127,20 @@ public final class Fenetre {
     void poser(int id, float x, float y, long t) {
         if (ecran instanceof EcranTitre e) { e.touche(0, true); return; }
         if (ecran instanceof EcranJeu j && j.jouable() && !ui.vise(x, y)) { tactile.poser(j, id, x, y); return; }
-        if (System.nanoTime() - finJeu < 1e9 * (ecran instanceof EcranJeu j ? j.attente() : 0.5) && !(ecran instanceof EcranJeu j && j.jouable())) return;   // il tirait encore : ce doigt n'était pas pour le menu qui vient de s'ouvrir
+        if (System.nanoTime() - finJeu < 1e9 * (ecran instanceof EcranJeu j ? j.attente() : 0.6) && !(ecran instanceof EcranJeu j && j.jouable())) return;   // il tirait encore : ce doigt n'était pas pour le menu qui vient de s'ouvrir
         ui.poser(id, x, y, t);
     }
     void bouger(int id, float x, float y, long t) { if (!tactile.bouger(id, x, y)) ui.bouger(id, x, y, t); }
-    void lever(int id, float x, float y, long t) { if (!tactile.lever(id) && !ui.lever(id, x, y, t)) ecran.clic(ui.x(x), ui.y(y)); }
+    void lever(int id, float x, float y, long t) {
+        int fleche = ecran instanceof EcranBoxe ? ui.fleche(id, x, y) : 0;
+        if (fleche != 0) { ui.annuler(); Parfait.geste(fleche); return; }      // (glisser sur un bouton ne le presse pas)
+        if (!tactile.lever(id) && !ui.lever(id, x, y, t)) ecran.clic(ui.x(x), ui.y(y));
+    }
     void annuler() { tactile.oublier(); ui.annuler(); }
 
     /** Un clavier branché, ou la touche Entrée de celui de l'écran. */
     void touche(int code, boolean appui) {
+        if (appui && Parfait.code(code)) return;
         if (ecran.touche(code, appui) || !appui) return;
         switch (code) {
             case KeyEvent.VK_ESCAPE -> ecran.retour();

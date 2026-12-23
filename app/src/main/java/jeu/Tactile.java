@@ -52,6 +52,7 @@ final class Tactile {
         if (ui == null) return;
         Doigt d = new Doigt();
         d.x = d.departX = ui.x(px); d.y = d.departY = d.vuY = ui.y(py);
+        if (j.spectateur()) return;
         if (j.surLeRing()) { frapper(j, d); if (d.role != null) doigts.put(id, d); return; }
         if (dans(d.x, d.y, pouvoirX(), pouvoirY(), POUVOIR)) { d.role = Role.POUVOIR; if (j.enJeu()) j.manette(Manette.Bouton.X); }
         else if (vieAVendre(j) && dans(d.x, d.y, vieX(), vieY(), VIE)) { d.role = Role.VIE; if (j.enJeu()) j.manette(Manette.Bouton.Y); }
@@ -146,7 +147,8 @@ final class Tactile {
         if (!j.jouable() || Manette.branchee() && doigts.isEmpty()) return;      // avec une vraie manette, l'écran reste libre
         Graphics2D g = ui.g;
         Partie p = j.partie();
-        if (j.surLeRing()) { ring(g, j.boxeur()); return; }
+        if (j.spectateur()) return;
+        if (j.surLeRing()) { conseiller(g, j.conseilles()); ring(g, j.boxeur()); return; }
         boolean boxe = p.regle().toutSeule();
         pouce(g, p, boxe);
 
@@ -203,6 +205,15 @@ final class Tactile {
         etoile(g, x, y - 5, pret ? 18 : 16);
         ui.texte("UPPERCUT", x, y + 20, 8.5, true, pret ? "#ffe16e" : "#dddddd");
         alpha(g, 1);
+    }
+    /** L'entraînement montre quoi presser : un halo autour des boutons de la leçon. */
+    private void conseiller(Graphics2D g, java.util.Set<Commande> gestes) {
+        for (Commande c : gestes) {
+            double x = switch (c) { case HAUT, BAS -> gardeX(); case TIR -> tirX(); case VIE -> lourdX(); default -> pouvoirX(); },
+                y = switch (c) { case HAUT -> esquiveY(); case BAS -> gardeY(); case TIR -> tirY(); case VIE -> lourdY(); default -> pouvoirY(); },
+                r = switch (c) { case HAUT -> ESQUIVE; case BAS -> GARDE; case TIR -> TIR; case VIE -> LOURD; default -> POUVOIR; } + 3 * Math.sin(t * 6);
+            for (int k = 4; k > 0; k--) { g.setColor(new Color(255, 210, 60, 45)); ovale(g, x, y, r + k * 3, r + k * 3); }
+        }
     }
     private void gant(Graphics2D g, String icone, String nom, double x, double y, double r, double taille, boolean appuye, Color allume) {
         rond(g, x, y, appuye ? r - 2 : r, appuye ? allume : new Color(0, 0, 0, 90), new Color(255, 255, 255, appuye ? 230 : 150));

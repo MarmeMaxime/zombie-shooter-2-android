@@ -168,7 +168,7 @@ Aligne-toi, puis reste appuyé sur le viseur pour tirer !"
     void revenir() {
 +++
     /** Toucher l'écran n'importe où : la suite. (Pas tout de suite : on était peut-être en train de tirer.) */
-    void toucher() { if (qui != null && age >= Math.max(bloque, 0.5)) { Son.effet("bouton"); valider(); } }
+    void toucher() { if (qui != null && age >= Math.max(bloque, 0.6)) { Son.effet("bouton"); valider(); } }
     void revenir() {
 ---
 ui.l - 16 - l
@@ -199,6 +199,10 @@ ui.l - 70 - l
 ui.bord() - 70 - l
 
 === EcranJeu.java
+---
+ || bouton == Reglable.CLIC_GAUCHE && f.ui.surBouton()
++++
+
 ---
         double y = ui.carte(740, suivante != null ? 364 : 312, mission
 +++
@@ -239,9 +243,12 @@ v.toArray(new String[0])
     /** Sur le ring contre le bot : ce que fait celui qui joue, et son boxeur (null : le combat ne se joue pas). */
     boolean surLeRing() { return contreBot(); }
     /** On martelait encore les boutons : combien de temps l'écran qui s'ouvre ignore les doigts. */
-    double attente() { return contreBot() && etat == Etat.FIN ? ATTENTE_DUO : 0.5; }
+    double attente() { return etat == Etat.FIN ? ATTENTE_DUO : ATTENTE_PAUSE; }
+    /** On regarde deux bots : rien à presser. */
+    boolean spectateur() { return duo instanceof BoxeADeux b && b.spectateur(); }
+    java.util.Set<Commande> conseilles() { return scenario instanceof LeconBoxe b ? b.gestes() : java.util.Set.of(); }
     void geste(Commande c, boolean appui) { if (etat == Etat.JEU) agir(p.joueur, c, appui); }
-    Combat.Boxeur boxeur() { return contreBot() && ((BoxeADeux) duo).enCombat() ? ((BoxeADeux) duo).combat().b[0] : null; }
+    Combat.Boxeur boxeur() { return contreBot() && ((BoxeADeux) duo).enCombat() && !((BoxeADeux) duo).remplace() ? ((BoxeADeux) duo).combat().b[0] : null; }
     @Override public void clic(double x, double y) { if (etat == Etat.JEU) dialogue.toucher(); }
     private void vagueSuivante() {
 ---
@@ -294,9 +301,9 @@ Math.min(ui.l - 2 * ui.marge() - 430, 760)
 +++
         if (Manette.branchee() && (phase == Phase.ANNONCE || phase == Phase.COMBAT && numero == 1 && age < 9)) for
 ---
-solo() && i == 1 ? "★ UPPERCUT"
+solo() && i == 1 || spectateur() ? "★ UPPERCUT"
 +++
-solo() && (i == 1 || !Manette.branchee()) ? "★ UPPERCUT"
+solo() && i == 1 || spectateur() || !Manette.branchee() ? "★ UPPERCUT"
 ---
 rect(g, x2 - 2, y + 27, l2 + 4, 7);
 +++
@@ -316,6 +323,10 @@ return switch (c) { case HAUT -> "La flèche"; case BAS -> "Le bouclier, tenu"; 
 
 === EcranBoxe.java
 ---
+ui.carte(660, 430, "BOXE", 38)
++++
+ui.carte(660, 384, "BOXE", 36)
+---
 x, y + 57, 294, 28, 14,
 +++
 x, y + 55, 294, 33, 14,
@@ -332,16 +343,197 @@ x + 84, y + 128, 64, 30, 14,
 +++
 x + 84, y + 126, 70, 44, 18,
 ---
-x, y + 306, 194, 40, 16, Ui.Style.PLEIN,
+ui.cx(), y + 299, 12, true
 +++
-x, y + 306, 294, 40, 16, Ui.Style.PLEIN,
+ui.cx(), y + 298, 12, true
 ---
-        ui.bouton("TOUCHES", x + 201, y + 306, 194, 40, 16, Ui.Style.CONTOUR, () -> f.montrer(new Options(f, this, CommandeBoxe.RAPIDE)));
+x, y + 306, 194, 40, 16,
 +++
+x, y + 304, 194, 38, 16,
+---
+x + 201, y + 306, 194, 40, 16,
++++
+x + 201, y + 304, 194, 38, 16,
 ---
 x + 402, y + 306, 194, 40, 16,
 +++
-x + 302, y + 306, 294, 40, 16,
+x + 402, y + 304, 194, 38, 16,
+---
+x, y + 354, 194, 34, 14,
++++
+x, y + 346, 294, 33, 14,
+---
+        ui.bouton("TOUCHES", x + 201, y + 354, 194, 34, 14, Ui.Style.CONTOUR, () -> f.montrer(new Options(f, this, CommandeBoxe.RAPIDE)));
++++
+
+---
+x + 402, y + 354, 194, 34, 14,
++++
+x + 302, y + 346, 294, 33, 14,
+---
+        ui.texte("Feinte : garde-toi au début d'un coup lourd. Trop longue, la garde casse.", ui.cx(), y + 412, 11, false, Ui.GRIS);
++++
+---
+    @Override public void retour() { f.montrer(new ChoixMode(f)); }
++++
+    @Override public void retour() { f.montrer(new ChoixMode(f)); }
+    private double bx, by;                 // le coin de la première carte
+    @Override public void clic(double x, double y) {
+        for (int i = 0; i < 2; i++) if (x >= bx + i * (LARGE + 8) && x < bx + i * (LARGE + 8) + 160 && y >= by && y < by + 124) Parfait.geste(i == 0 ? java.awt.event.KeyEvent.VK_A : java.awt.event.KeyEvent.VK_B);
+    }
+---
+        String c = Duo.COULEURS[i];
++++
+        if (i == 0) { bx = x; by = y; }
+        String c = Duo.COULEURS[i];
+
+=== Parfait.java
+---
+    /** Rend true si cette touche vient de finir un code : à l'endroit, le bot ; à l'envers, la peau. */
++++
+    /** Au doigt, il n'y a pas d'Entrée : le dernier geste suffit. */
+    static void geste(int touche) {
+        code(touche);
+        int n = CODE.size() - 1;
+        List<Integer> l = List.copyOf(TAPEES);
+        if (l.size() < n) return;
+        l = l.subList(l.size() - n, l.size());
+        if (l.equals(CODE.subList(0, n)) || l.equals(ENVERS.subList(0, n))) code(KeyEvent.VK_ENTER);
+    }
+    /** Rend true si cette touche vient de finir un code : à l'endroit, le bot ; à l'envers, la peau. */
+
+=== EcranBots.java
+---
+LARGE = 294, HAUT = 200
++++
+LARGE = 294, HAUT = 172
+---
+ui.carte(660, 432, "BOT CONTRE BOT", 34)
++++
+ui.carte(660, 384, "BOT CONTRE BOT", 34)
+---
+x, y + 57, 294, 28, 14,
++++
+x, y + 55, 294, 33, 14,
+---
+x + 302, y + 57, 294, 28, 14,
++++
+x + 302, y + 55, 294, 33, 14,
+---
+i, x + i * (LARGE + 8), y + 93);
++++
+i, x + i * (LARGE + 8), y + 92);
+---
+mise(ui, l, x, y + 301)
++++
+mise(ui, l, x, y + 264)
+---
+x, y + 374, 294, 40, 16,
++++
+x, y + 341, 294, 38, 16,
+---
+x + 302, y + 374, 294, 40, 16,
++++
+x + 302, y + 341, 294, 38, 16,
+---
+y + 22, 96, 26, 12,
++++
+y + 20, 96, 34, 13,
+---
+ui.texte(t, ui.cx(), y + 63,
++++
+ui.texte(t, ui.cx(), y + 70,
+---
+p, x + 100, y + 8, 110,
++++
+p, x + 97, y + 1, 100,
+---
+x + LARGE / 2, y + 136, 16,
++++
+x + LARGE / 2, y + 113, 15,
+---
+x + LARGE / 2, y + 153, 11,
++++
+x + LARGE / 2, y + 127, 11,
+---
+x + 82, y + 162, 130, 28, 13,
++++
+x + 72, y + 133, 150, 34, 14,
+---
+x + 12, y + 60, 48, 32, 14,
++++
+x + 8, y + 42, 68, 48, 18,
+---
+x + LARGE - 60, y + 60, 48, 32, 14,
++++
+x + LARGE - 76, y + 42, 68, 48, 18,
+
+=== EcranChampionnat.java
+---
+bx, y + 57, 324, 28, 14,
++++
+bx, y + 55, 324, 33, 14,
+---
+x + 14, y + 255, 60, 26, 13,
++++
+x + 7, y + 244, 68, 40, 17,
+---
+x + 82, y + 255, 60, 26, 13,
++++
+x + 81, y + 244, 68, 40, 17,
+
+=== LeconBoxe.java
+---
+    /* ---------- L'interface, autour du ring ---------- */
+…
++++
+    /** Les gestes à faire maintenant : leurs boutons s'allument. */
+    java.util.Set<Commande> gestes() {
+        if (libre() || bravo > 0) return java.util.Set.of();
+        Lecon c = LECONS.get(numero);
+        return c.deux == null ? java.util.Set.of(c.une) : java.util.Set.of(c.une, c.deux);
+    }
+
+    /* ---------- L'interface, tout en haut : les pouces tiennent les côtés, les boxeurs le milieu ---------- */
+    private static final double HAUT = 6, BOUTON = 38;
+    void interfaceLecon(Ui ui, Runnable quitter) {
+        double l = Math.min(ui.bord() - ui.marge() - 108, 740), x = ui.cx() - l / 2, y = HAUT + 6;
+        ui.g.setColor(new java.awt.Color(0, 0, 0, 200));
+        rect(ui.g, x, HAUT, l, 2 * BOUTON + 18);
+        x += 8; l -= 16;
+        if (libre()) {
+            Exercice[] tous = Exercice.values();
+            double c = (l + 6) / tous.length, d = (l + 6) / 3;
+            for (int k = 0; k < tous.length; k++) { Exercice e = tous[k]; ui.bouton(e.nom, x + k * c, y, c - 6, BOUTON, 11.5, e == exercice() ? Ui.Style.CHOISI : Ui.Style.CONTOUR, () -> choisir(e)); }
+            y += BOUTON + 6;
+            ui.bouton(pleine ? "Jauge toujours pleine" : "Jauge normale", x, y, d - 6, BOUTON, 12, pleine ? Ui.Style.CHOISI : Ui.Style.CONTOUR, this::remplir);
+            ui.bouton("Vitesse : " + (int) (vitesse() * 100) + " %", x + d, y, d - 6, BOUTON, 12, vitesse > 0 ? Ui.Style.CHOISI : Ui.Style.CONTOUR, this::ralentir);
+            ui.bouton("Quitter", x + 2 * d, y, d - 6, BOUTON, 12, Ui.Style.DISCRET, quitter);
+            return;
+        }
+        Lecon c = LECONS.get(numero);
+        double b = 230, bx = x + l - b, large = l - b - 14;
+        ui.gauche("Leçon " + (numero + 1) + " / " + LECONS.size(), x, y + 9, 10.5, false, Ui.GRIS);
+        if (c.fois > 1) ui.droite(Math.min(reussis, c.fois) + " / " + c.fois, x + large, y + 24, 14, true, "#7aff9a");
+        ui.gauche(c.nom, x, y + 25, 15, true, Ui.OR);
+        paragraphe(ui.g, c.consigne, x, y + 42, large, 15, police(12, false, 0), Ui.BLANC, -1);
+        ui.bouton("Leçon suivante", bx, y, b, BOUTON, 13, Ui.Style.CONTOUR, this::suivante);
+        ui.bouton("Mannequin libre", bx, y + BOUTON + 6, 140, BOUTON, 12, Ui.Style.CONTOUR, this::toutPasser);
+        ui.bouton("Quitter", bx + 146, y + BOUTON + 6, b - 146, BOUTON, 12, Ui.Style.DISCRET, quitter);
+    }
+}
+
+=== Succes.java
+---
+    boolean cache() { return (
++++
+    boolean cache() { return DEUX.contains(id) && !obtenu() || (
+---
+    private static final java.util.Set<String> BOXE =
++++
+    /** Ceux du mode à deux, qui n'est pas sur téléphone (une sauvegarde venue du PC garde les siens). */
+    private static final java.util.Set<String> DEUX = java.util.Set.of("coude_a_coude", "sous_la_mer", "clavier_partage");
+    private static final java.util.Set<String> BOXE =
 
 === EcranDuo.java
 ---
@@ -378,9 +570,9 @@ new Options(f, this)
 
 === ChoixMode.java
 ---
-ui.carte(660, 454, "MODE DE JEU", 38)
+ui.carte(660, boxe ? 454 : 428, "MODE DE JEU", 38)
 +++
-ui.carte(660, 384, "MODE DE JEU", 35)
+ui.carte(660, boxe ? 384 : 346, "MODE DE JEU", 35)
 ---
 y + 66, "
 +++
@@ -394,9 +586,9 @@ y + 207, "
         petit(ui, x, y + 302, "🎮 À DEUX",
 …
 +++
-        petit(ui, x, y + 275, "🥊 BOXE", "Seul contre un bot, sur le ring de Gégé.", "Pour s'amuser : sans récompense", () -> f.montrer(new EcranBoxe(f)));
-        petit(ui, x + 302, y + 275, "⚙ PARTIE SUR MESURE", "Choisis le décor, la nuit, la vitesse et les monstres.", "Pour s'amuser : sans récompense", () -> f.montrer(new EcranSurMesure(f)));
-        ui.bouton("RETOUR", x, y + 343, 596, 35, 17, Ui.Style.CONTOUR, this::retour);
+        if (boxe) petit(ui, x, y + 275, "🥊 BOXE", "Seul contre un bot, sur le ring de Gégé.", "Pour s'amuser : sans récompense", () -> f.montrer(new EcranBoxe(f)));
+        petit(ui, boxe ? x + 302 : x, y + 275, "⚙ PARTIE SUR MESURE", "Choisis le décor, la nuit, la vitesse et les monstres.", "Pour s'amuser : sans récompense", () -> f.montrer(new EcranSurMesure(f)));
+        ui.bouton("RETOUR", boxe ? x : x + 302, boxe ? y + 343 : y + 275, boxe ? 596 : 294, boxe ? 35 : 62, 17, Ui.Style.CONTOUR, this::retour);
     }
     @Override public boolean manette(Manette.Bouton b) { if (b == Manette.Bouton.X) f.jouer(true); return b == Manette.Bouton.X; }
     private int record(String quoi, boolean vagues) { return Sauvegarde.nombre(Sauvegarde.cle(f.perso, f.regles(), vagues, quoi), 0); }

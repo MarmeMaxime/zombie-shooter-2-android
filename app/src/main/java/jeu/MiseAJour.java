@@ -14,7 +14,7 @@ final class MiseAJour {
     static final String VERSION = BuildConfig.VERSION_NAME;
     private static final String PUBLIEES = "https://github.com/MarmeMaxime/zombie-shooter-2-android/releases/latest";
     static final String LIEN = PUBLIEES + "/download/Zombie-Shooter-2.apk";
-    private static final Pattern ETIQUETTE = Pattern.compile("/tag/v(\\d{1,4}(?:\\.\\d{1,4}){1,2})$");
+    private static final Pattern ETIQUETTE = Pattern.compile("/tag/v(\\d{1,4}(?:\\.\\d{1,4}){1,3})$");
 
     static boolean actives = true;
     static volatile String neuve;                  // le numéro de la nouvelle version (null : on a la dernière)

@@ -5,7 +5,7 @@ param([Parameter(Mandatory)][string]$Version)
 $ErrorActionPreference = 'Stop'
 Set-Location $PSScriptRoot
 function Invoke-Git { & git @args; if ($LASTEXITCODE -ne 0) { throw "git $($args[0]) a echoue" } }
-if ($Version -notmatch '^\d{1,2}\.\d{1,2}(\.\d{1,2})?$') { throw "'$Version' n'est pas un numero de version (exemple : 1.2)" }
+if ($Version -notmatch '^\d{1,2}\.\d{1,2}(\.\d{1,2}){0,2}$') { throw "'$Version' n'est pas un numero de version (exemple : 1.2)" }
 if (-not (Test-Path cle\joueurs.jks) -or -not (Test-Path cle\cle.properties)) { throw 'Le dossier cle est absent : sans lui, les joueurs ne pourraient pas installer cette version par-dessus.' }
 if ((& git branch --show-current) -ne 'main') { throw 'Il faut etre sur la branche main.' }
 if (& git status --porcelain) { throw 'Il reste des changements a committer : la version ne les contiendrait pas.' }

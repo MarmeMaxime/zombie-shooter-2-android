@@ -2,6 +2,7 @@ package jeu;
 
 import static jeu.Dessin.*;
 import awt.*;
+import awt.event.KeyEvent;
 import awt.geom.AffineTransform;
 import java.util.ArrayList;
 import java.util.List;
@@ -117,6 +118,12 @@ final class Ui {
         focus = i;
         if (b.reglage != null) regler(b, (sourisX - b.zone.x()) / b.zone.l()); else presser(b);
         return true;
+    }
+    /** La flèche que ce doigt vient de tracer d'un grand geste, ou 0. */
+    int fleche(int id, float px, float py) {
+        double dx = x(px) - departX, dy = y(py) - departY;
+        if (id != doigt || Math.hypot(dx, dy) < 30) return 0;
+        return Math.abs(dx) > Math.abs(dy) ? dx < 0 ? KeyEvent.VK_LEFT : KeyEvent.VK_RIGHT : dy < 0 ? KeyEvent.VK_UP : KeyEvent.VK_DOWN;
     }
     private void glisser() { if (glisse < boutons.size()) { Bouton b = boutons.get(glisse); regler(b, (sourisX - b.zone.x()) / b.zone.l()); } }
     /** Le bouton touché : celui sous le doigt (le dernier dessiné est dessus), sinon le plus proche. */
@@ -346,7 +353,16 @@ final class Ui {
     /** plus : de combien la descendre. */
     void annonce(double dt, double plus) {
         ageAnnonce += dt;
-        if (annonce.isEmpty() || ageAnnonce > 3.5) {
+        if (Parfait.actif) {               // on doit toujours savoir s'il est allumé
+            g.setTransform(origine);
+            String t = "🥊 BOT PARFAIT";
+            double lt = largeur(g, t, police(10, true, 0));
+            alpha(g, 0.8); arrondi(g, marge + 6, Monde.HAUTEUR - 24, lt + 16, 18, 4, "#1a1a1a"); alpha(g, 1);
+            texte(t, marge + 14 + lt / 2, Monde.HAUTEUR - 11.5, 10, true, "#ffd700");
+        }
+        if (annonce.isEmpty() || ageAnnonce > 3.5 || Progres.presse) {
+            if (Progres.presse && !annonce.isEmpty() && ageAnnonce < 1.5) { String apres = Progres.ANNONCES.poll(); Progres.ANNONCES.addFirst(annonce); Progres.ANNONCES.addFirst(apres); }   // à peine vue : elle repassera
+            Progres.presse = false;
             annonce = Progres.ANNONCES.isEmpty() ? "" : Progres.ANNONCES.poll();
             if (annonce.isEmpty()) return;
             ageAnnonce = 0;

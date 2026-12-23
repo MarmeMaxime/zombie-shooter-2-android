@@ -12,7 +12,7 @@ android {
         targetSdk = 37
         // 1.2 devient 10200
         versionName = rootProject.file("version.txt").readText().trim()
-        versionCode = versionName!!.split(".").map { it.toInt() }.let { it[0] * 10000 + it[1] * 100 + it.getOrElse(2) { 0 } }
+        versionCode = versionName!!.split(".").map { it.toInt() }.let { (0..3).fold(0) { n, i -> n * 100 + it.getOrElse(i) { 0 } } }   // 1.1.5.1 : 1010501
     }
     lint { checkReleaseBuilds = false }
     buildFeatures { buildConfig = true }
