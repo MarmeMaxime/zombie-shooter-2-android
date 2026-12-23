@@ -1,4 +1,7 @@
 [
+  { "version": "1.1.6", "textes": [
+    "Le succès « Recruteur » restait bloqué à trois personnages sur quatre, même campagne finie. C'est réparé : si tu les as tous, il t'attend dans ta prochaine partie, avec ses crânes."
+  ] },
   { "version": "1.1.5", "textes": [
     "La boxe se débloque maintenant dans la campagne. Si tu ne l'as plus, avance dans l'histoire : tes réglages t'attendent.",
     "En boxe, chaque geste se reconnaît d'un coup d'œil : la garde, l'esquive, l'élan du coup lourd et celui de l'uppercut ont leur propre pose, et les coups sont mieux animés.",
