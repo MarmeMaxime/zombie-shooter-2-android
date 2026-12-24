@@ -244,8 +244,8 @@ v.toArray(new String[0])
     boolean surLeRing() { return contreBot(); }
     /** On martelait encore les boutons : combien de temps l'écran qui s'ouvre ignore les doigts. */
     double attente() { return etat == Etat.FIN ? ATTENTE_DUO : ATTENTE_PAUSE; }
-    /** On regarde deux bots : rien à presser. */
-    boolean spectateur() { return duo instanceof BoxeADeux b && b.spectateur(); }
+    /** On regarde deux bots, ou celui qui boxe à notre place : rien à presser. */
+    boolean spectateur() { return duo instanceof BoxeADeux b && (b.spectateur() || b.remplace()); }
     java.util.Set<Commande> conseilles() { return scenario instanceof LeconBoxe b ? b.gestes() : java.util.Set.of(); }
     void geste(Commande c, boolean appui) { if (etat == Etat.JEU) agir(p.joueur, c, appui); }
     Combat.Boxeur boxeur() { return contreBot() && ((BoxeADeux) duo).enCombat() && !((BoxeADeux) duo).remplace() ? ((BoxeADeux) duo).combat().b[0] : null; }
@@ -321,27 +321,71 @@ return CommandeBoxe.de(solo, i, c).libelle();
 +++
 return switch (c) { case HAUT -> "La flèche"; case BAS -> "Le bouclier, tenu"; case TIR -> "Le gros gant"; case VIE -> "Le petit gant"; default -> "★, jauge pleine"; };
 
+=== Menu.java
+---
+x, y, 294, 28, 14,
++++
+x, y, 294, 33, 14,
+---
+x + 302, y, 294, 28, 14,
++++
+x + 302, y, 294, 33, 14,
+---
+        ui.bouton("◀", x, y, 24, 24, 10, Ui.Style.DISCRET, () -> Garderobe.changer(ring, coin, p, -1));
+        ui.bouton("▶", x + l - 24, y, 24, 24, 10, Ui.Style.DISCRET, () -> Garderobe.changer(ring, coin, p, 1));
++++
+        double b = l > 200 ? 68 : 34, h = l > 200 ? 38 : 34;             // des flèches à la taille d'un pouce
+        ui.bouton("◀", x, y, b, h, 13, Ui.Style.DISCRET, () -> Garderobe.changer(ring, coin, p, -1));
+        ui.bouton("▶", x + l - b, y, b, h, 13, Ui.Style.DISCRET, () -> Garderobe.changer(ring, coin, p, 1));
+        y += (h - 24) / 2;
+---
+l - 54
++++
+l - 2 * b - 4
+---
+p), x + 38, y + 20, 84,
++++
+p), x + 44, y + 20, 72,
+---
+x + 80, y + 111, 15,
++++
+x + 80, y + 98, 14,
+---
+x + 12, y + 118, 64, 24, 14,
++++
+x + 6, y + 102, 70, 34, 16,
+---
+x + 84, y + 118, 64, 24, 14,
++++
+x + 84, y + 102, 70, 34, 16,
+---
+p, x + 12, y + 148, 136);
++++
+p, x + 6, y + 140, 148);
+
+=== Affiche.java
+---
+double h = ui.h - 58,
++++
+double h = ui.h - 68,
+---
+ui.bouton("RETOUR", ui.cx() - 80, ui.h - 38, 160, 28, 14,
++++
+ui.bouton("RETOUR", ui.cx() - 100, ui.h - 49, 200, 42, 15,
+
 === EcranBoxe.java
+---
+ui.h * 0.96 / 430)
++++
+ui.h * 0.96 / 384)
 ---
 ui.carte(660, 430, "BOXE", 38)
 +++
 ui.carte(660, 384, "BOXE", 36)
 ---
-x, y + 57, 294, 28, 14,
+difficultes(ui, x, y + 57);
 +++
-x, y + 55, 294, 33, 14,
----
-x + 302, y + 57, 294, 28, 14,
-+++
-x + 302, y + 55, 294, 33, 14,
----
-x + 12, y + 128, 64, 30, 14,
-+++
-x + 6, y + 126, 70, 44, 18,
----
-x + 84, y + 128, 64, 30, 14,
-+++
-x + 84, y + 126, 70, 44, 18,
+difficultes(ui, x, y + 55);
 ---
 ui.cx(), y + 299, 12, true
 +++
@@ -379,13 +423,13 @@ x + 302, y + 346, 294, 33, 14,
     @Override public void retour() { f.montrer(new ChoixMode(f)); }
     private double bx, by;                 // le coin de la première carte
     @Override public void clic(double x, double y) {
-        for (int i = 0; i < 2; i++) if (x >= bx + i * (LARGE + 8) && x < bx + i * (LARGE + 8) + 160 && y >= by && y < by + 124) Parfait.geste(i == 0 ? java.awt.event.KeyEvent.VK_A : java.awt.event.KeyEvent.VK_B);
+        for (int i = 0; i < 2; i++) if (x >= bx + i * (LARGE + 8) && x < bx + i * (LARGE + 8) + 160 && y >= by && y < by + 98) Parfait.geste(i == 0 ? java.awt.event.KeyEvent.VK_A : java.awt.event.KeyEvent.VK_B);
     }
 ---
-        String c = Duo.COULEURS[i];
+        carteDe(ui, i, BoxeADeux.SOLO[i],
 +++
         if (i == 0) { bx = x; by = y; }
-        String c = Duo.COULEURS[i];
+        carteDe(ui, i, BoxeADeux.SOLO[i],
 
 === Parfait.java
 ---
@@ -412,13 +456,9 @@ ui.carte(660, 432, "BOT CONTRE BOT", 34)
 +++
 ui.carte(660, 384, "BOT CONTRE BOT", 34)
 ---
-x, y + 57, 294, 28, 14,
+difficultes(ui, x, y + 57);
 +++
-x, y + 55, 294, 33, 14,
----
-x + 302, y + 57, 294, 28, 14,
-+++
-x + 302, y + 55, 294, 33, 14,
+difficultes(ui, x, y + 55);
 ---
 i, x + i * (LARGE + 8), y + 93);
 +++
@@ -444,29 +484,33 @@ ui.texte(t, ui.cx(), y + 63,
 +++
 ui.texte(t, ui.cx(), y + 70,
 ---
-p, x + 100, y + 8, 110,
+p), x + 101, y + 6, 96,
 +++
-p, x + 97, y + 1, 100,
+p), x + 109, y + 2, 72,
 ---
-x + LARGE / 2, y + 136, 16,
+x + LARGE / 2, y + 113, 16,
 +++
-x + LARGE / 2, y + 113, 15,
+x + LARGE / 2, y + 79, 14,
 ---
-x + LARGE / 2, y + 153, 11,
+p, x + 62, y + 118, 170);
 +++
-x + LARGE / 2, y + 127, 11,
+p, x + 8, y + 81, LARGE - 16);
+---
+x + LARGE / 2, y + 156, 11,
++++
+x + LARGE / 2, y + 128, 11,
 ---
 x + 82, y + 162, 130, 28, 13,
 +++
 x + 72, y + 133, 150, 34, 14,
 ---
-x + 12, y + 60, 48, 32, 14,
+x + 12, y + 46, 48, 32, 14,
 +++
-x + 8, y + 42, 68, 48, 18,
+x + 8, y + 26, 68, 48, 18,
 ---
-x + LARGE - 60, y + 60, 48, 32, 14,
+x + LARGE - 60, y + 46, 48, 32, 14,
 +++
-x + LARGE - 76, y + 42, 68, 48, 18,
+x + LARGE - 76, y + 26, 68, 48, 18,
 
 === EcranChampionnat.java
 ---
@@ -474,13 +518,25 @@ bx, y + 57, 324, 28, 14,
 +++
 bx, y + 55, 324, 33, 14,
 ---
-x + 14, y + 255, 60, 26, 13,
+x + 14, y + 226, 60, 26, 13,
 +++
-x + 7, y + 244, 68, 40, 17,
+x + 7, y + 199, 68, 40, 17,
 ---
-x + 82, y + 255, 60, 26, 13,
+x + 82, y + 226, 60, 26, 13,
 +++
-x + 81, y + 244, 68, 40, 17,
+x + 81, y + 199, 68, 40, 17,
+---
+moi, x + 14, y + 258, 128);
++++
+moi, x + 7, y + 244, 142);
+---
+x + (enFace ? 36 : 40), y + (enFace ? 22 : 18), enFace ? 100 : 88,
++++
+x + (enFace ? 36 : 47), y + (enFace ? 22 : 21), enFace ? 100 : 72,
+---
+y + (enFace ? 140 : 123), 14,
++++
+y + (enFace ? 140 : 99), 14,
 
 === LeconBoxe.java
 ---
@@ -626,6 +682,17 @@ Anciens.tout(flux)
 
 === Son.java
 ---
+            retenue = 0;
+            if (musique != null && nom.equals(ambiance)) musique.aller(secondes);
++++
+            if (musique == null || !nom.equals(ambiance)) { retenue = 0; return; }
+            Musique m = musique;                   // le décodeur du téléphone met un moment à sauter : ni le jeu ni les bruits ne l'attendent
+            retenue = 1;
+            CHARGEUR.execute(() -> {
+                short[] la = m.mp3.aller(secondes);
+                synchronized (VOIX) { m.tampon = la; m.position = 0; m.presence = 0; m.montee = 0.012; retenue = 0; }
+            });
+---
 nom.equals("bouton") || nom.equals("artifice") ? 0.5 : 1);
 +++
 nom.equals("bouton") ? 0.5 : nom.equals("artifice") ? 0.3 : 1);   // (les effets sont deux fois plus forts ici : à 0.5, six feux d'artifice d'un coup s'écrasent)
@@ -654,6 +721,82 @@ Anciens.tout(flux)
 Files.readString(fichier)
 +++
 Anciens.texte(fichier)
+---
+ui.zone(x, y, 196, 66,
++++
+ui.zone(x, y, 196, 80,
+---
+arrondi(ui.g, x, y, 196, 66,
++++
+arrondi(ui.g, x, y, 196, 80,
+---
+x + 2, y + 2, 192, 62,
++++
+x + 2, y + 2, 192, 76,
+---
+x + 11, y + 19, 13,
++++
+x + 11, y + 24, 13,
+---
+"Emplacement libre", x + 11, y + 37,
++++
+"Emplacement libre", x + 11, y + 48,
+---
+"Nouvelle partie", x + 11, y + 54, 11.5,
++++
+"Nouvelle partie", x + 11, y + 67, 12,
+---
+x + 185, y + 19, 10,
++++
+x + 185, y + 24, 10,
+---
+x + 118, y + 7, 70, 18, 10,
++++
+x + 98, y + 6, 92, 31, 11.5,
+---
+Campagne.MISSIONS.size(), x + 11, y + 37,
++++
+Campagne.MISSIONS.size(), x + 11, y + 50,
+---
+" 💀", x + 11, y + 54,
++++
+" 💀", x + 11, y + 68,
+---
+x, y + 128, 296, 30, 13,
++++
+x, y + 141, 296, 33, 13,
+---
+x + 304, y + 128, 296, 30, 13,
++++
+x + 304, y + 141, 296, 33, 13,
+---
+ui.cx(), y + 173,
++++
+ui.cx(), y + 187,
+---
+x, y + 192, 12.8,
++++
+x, y + 204, 12.8,
+---
+x, y + 198.7, 600, 122,
++++
+x, y + 210, 600, 112,
+---
+x + 1, y + 199.7, 598, 120,
++++
+x + 1, y + 211, 598, 110,
+---
+x + 5, y + 202, 593, 115)
++++
+x + 5, y + 213, 593, 106)
+---
+x + l - 84, y + 7, 80, 22.7, 11.2,
++++
+x + l - 94, y + 3, 90, 31, 12,
+---
+l - 100, 13.5,
++++
+l - 110, 13.5,
 
 === Sauvegarde.java
 ---
@@ -661,9 +804,21 @@ Path.of(
 +++
 java.nio.file.Paths.get(
 ---
-Files.writeString(FICHIER.resolveSibling("erreurs.txt"), LocalDateTime.now() + "\n" + t + "\n", StandardCharsets.UTF_8,
+Files.writeString(erreurs(), LocalDateTime.now() + "\n" + t + "\n", StandardCharsets.UTF_8,
 +++
-Files.write(FICHIER.resolveSibling("erreurs.txt"), (LocalDateTime.now() + "\n" + t + "\n").getBytes(StandardCharsets.UTF_8),
+Files.write(erreurs(), (LocalDateTime.now() + "\n" + t + "\n").getBytes(StandardCharsets.UTF_8),
+---
+Files.readString(MARQUE).strip()
++++
+Anciens.texte(MARQUE).trim()
+---
+Files.writeString(MARQUE, "" + n);
++++
+Files.write(MARQUE, ("" + n).getBytes(StandardCharsets.UTF_8));
+---
+|duo\\.manette"
++++
+|duo\\.manette|tactile\\.(gaucher|joystick|sensibilite)"
 
 === Langue.java
 ---

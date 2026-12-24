@@ -52,7 +52,7 @@ final class Tactile {
         if (ui == null) return;
         Doigt d = new Doigt();
         d.x = d.departX = ui.x(px); d.y = d.departY = d.vuY = ui.y(py);
-        if (j.spectateur()) return;
+        if (j.spectateur()) { j.geste(Commande.TIR, true); j.geste(Commande.TIR, false); return; }   // pour passer ce que dit quelqu'un
         if (j.surLeRing()) { frapper(j, d); if (d.role != null) doigts.put(id, d); return; }
         if (dans(d.x, d.y, pouvoirX(), pouvoirY(), POUVOIR)) { d.role = Role.POUVOIR; if (j.enJeu()) j.manette(Manette.Bouton.X); }
         else if (vieAVendre(j) && dans(d.x, d.y, vieX(), vieY(), VIE)) { d.role = Role.VIE; if (j.enJeu()) j.manette(Manette.Bouton.Y); }

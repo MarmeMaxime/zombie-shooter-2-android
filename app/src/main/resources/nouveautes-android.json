@@ -1,4 +1,13 @@
 [
+  { "version": "1.1.8", "textes": [
+    "Trois emplacements de sauvegarde : garde ta partie, et recommences-en une autre à côté. Bouton 💾 du menu principal.",
+    "Boxe entre bots : un nouveau combattant entre dans l'arène. Il n'a qu'un seul coup, mais rien ne passe sa garde. À toi de voir sur qui miser.",
+    "En boxe, on choisit la tenue de chaque boxeur juste avant le combat. Le même personnage peut s'affronter lui-même dans deux tenues différentes.",
+    "Le vestiaire s'ouvre directement depuis le menu principal.",
+    "Le Fossoyeur : ses pelletées touchent exactement là où le cercle est dessiné. Les pieds dehors, tu ne prends plus rien.",
+    "En hardcore, dans deux missions du chapitre 2, les zombies n'arrivent plus coup sur coup aux deux bouts de l'écran.",
+    "Boxe entre bots : les combats sont plus équilibrés, et les cotes des paris ont été recalculées."
+  ] },
   { "version": "1.1.7", "textes": [
     "Dans la mission « Averse », la pluie ne couvre plus la musique ni les voix."
   ] },

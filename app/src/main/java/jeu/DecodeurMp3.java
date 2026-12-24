@@ -7,6 +7,7 @@ import android.media.MediaFormat;
 import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
+import java.util.Arrays;
 
 /** Décode un MP3 avec le décodeur du téléphone : il ressort en échantillons 16 bits, au fil de la lecture. */
 final class DecodeurMp3 implements AutoCloseable {
@@ -15,8 +16,11 @@ final class DecodeurMp3 implements AutoCloseable {
     private final MediaCodec codec;
     private final MediaCodec.BufferInfo infos = new MediaCodec.BufferInfo();
     private boolean toutLu, fini, ferme;
+    private final byte[] mp3;
+    private int trame = -1;                // après un saut, on lit les trames nous-mêmes : où commence la prochaine
 
     DecodeurMp3(byte[] mp3) {
+        this.mp3 = mp3;
         MediaCodec c = null;
         try {
             lecteur.setDataSource(new MediaDataSource() {
@@ -44,10 +48,40 @@ final class DecodeurMp3 implements AutoCloseable {
         }
     }
 
+    private static final int LIGNES = 1152, AVANCE = 3;
+    private static final int[] DEBITS = { 0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320, 0 };
+    /** La taille de la trame qui commence là (MPEG 1, couche 3), ou 0 s'il n'y en a plus. */
+    private int longueur(int p) {
+        if (p + 4 > mp3.length || (mp3[p] & 0xff) != 0xff || (mp3[p + 1] & 0xfe) != 0xfa) return 0;
+        int l = 144_000 * DEBITS[mp3[p + 2] >> 4 & 15] / frequence + (mp3[p + 2] >> 1 & 1);
+        return p + l > mp3.length ? 0 : l;
+    }
+    /** Va à cet instant du morceau, à quelques centièmes près : l'extracteur d'Android, lui, se trompe parfois d'une seconde. Rend les échantillons à partir de lui. */
+    synchronized short[] aller(double secondes) {
+        if (ferme) return new short[0];
+        int voulu = (int) (secondes * frequence), n = Math.max(0, voulu / LIGNES - AVANCE), p = 0;
+        if (mp3[0] == 'I' && mp3[1] == 'D' && mp3[2] == '3') p = 10 + (mp3[6] << 21 | mp3[7] << 14 | mp3[8] << 7 | mp3[9]);
+        for (int k = 0; k < n; k++) p += longueur(p);
+        codec.flush();
+        trame = p;
+        toutLu = fini = false;
+        int passer = (voulu - n * LIGNES) * canaux;                    // les trames d'avant ne servent qu'à lancer le décodeur
+        for (short[] s; (s = suivants()) != null; passer -= s.length) if (s.length > passer) return Arrays.copyOfRange(s, passer, s.length);
+        return new short[0];
+    }
+
     /** Les échantillons suivants (canaux entrelacés), ou null à la fin du morceau. */
     synchronized short[] suivants() {
         while (!fini && !ferme) {
             for (int i; !toutLu && (i = codec.dequeueInputBuffer(0)) >= 0; ) {   // on lui donne d'avance tout ce qu'il peut prendre
+                if (trame >= 0) {
+                    int n = longueur(trame);
+                    toutLu = n == 0;
+                    codec.getInputBuffer(i).put(mp3, trame, n);
+                    codec.queueInputBuffer(i, 0, n, 0, toutLu ? MediaCodec.BUFFER_FLAG_END_OF_STREAM : 0);
+                    trame += n;
+                    continue;
+                }
                 int n = lecteur.readSampleData(codec.getInputBuffer(i), 0);
                 toutLu = n < 0;
                 codec.queueInputBuffer(i, 0, Math.max(0, n), toutLu ? 0 : lecteur.getSampleTime(), toutLu ? MediaCodec.BUFFER_FLAG_END_OF_STREAM : 0);
