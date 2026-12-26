@@ -1,4 +1,4 @@
-package jeu;
+package jeu.base;
 
 import java.io.*;
 import java.nio.charset.StandardCharsets;
@@ -7,15 +7,15 @@ import java.util.function.Function;
 import java.util.regex.*;
 
 /** Quelques fonctions de Java que les Android d'avant 2023 n'ont pas. */
-final class Anciens {
-    static byte[] tout(InputStream e) throws IOException {
+public final class Anciens {
+    public static byte[] tout(InputStream e) throws IOException {
         ByteArrayOutputStream o = new ByteArrayOutputStream(Math.max(1024, e.available()));
         byte[] b = new byte[32768];
         for (int n; (n = e.read(b)) > 0; ) o.write(b, 0, n);
         return o.toByteArray();
     }
-    static String texte(Path p) throws IOException { return new String(Files.readAllBytes(p), StandardCharsets.UTF_8); }
-    static String remplacer(Matcher m, Function<MatchResult, String> par) {
+    public static String texte(Path p) throws IOException { return new String(Files.readAllBytes(p), StandardCharsets.UTF_8); }
+    public static String remplacer(Matcher m, Function<MatchResult, String> par) {
         StringBuffer s = new StringBuffer();
         while (m.find()) m.appendReplacement(s, Matcher.quoteReplacement(par.apply(m.toMatchResult())));
         return m.appendTail(s).toString();

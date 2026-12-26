@@ -2,7 +2,7 @@
   "▶ Touche l'écran ◀": ["▶ Tap the screen ◀", "▶ Toca la pantalla ◀"],
   "version Android": ["Android version", "versión Android"],
   "SÛR ? TOUCHE ENCORE": ["SURE? TAP AGAIN", "¿SEGURO? TOCA OTRA VEZ"],
-  "{a} / {b} succès · touche un succès débloqué pour porter son titre": ["{a} / {b} achievements · tap an unlocked achievement to wear its title", "{a} / {b} logros · toca un logro desbloqueado para llevar su título"],
+  "Touche un succès débloqué pour porter son titre": ["Tap an unlocked achievement to wear its title", "Toca un logro desbloqueado para llevar su título"],
   "{n} nouveau(x) : touche pour équiper · {d} doublon(s) : +{c} 💀": ["{n} new: tap to equip · {d} duplicate(s): +{c} 💀", "{n} nuevo(s): toca para equipar · {d} repetido(s): +{c} 💀"],
   "Recrue ! Bienvenue au camp d'entraînement. Je suis ton sergent et tu es en retard. Pose un pouce près des flèches et glisse : vers le haut tu montes, vers le bas tu descends. Exécution !": ["Recruit! Welcome to boot camp. I'm your sergeant and you're late. Put a thumb near the arrows and slide: up to go up, down to go down. Move it!", "¡Recluta! Bienvenido al campamento. Soy tu sargento y llegas tarde. Pon un pulgar junto a las flechas y desliza: hacia arriba subes, hacia abajo bajas. ¡Ejecución!"],
   "Ce zombie est attaché : il ne bougera pas. Il est plus discipliné que toi. Aligne-toi, puis reste appuyé sur le viseur pour tirer !": ["This zombie is tied up: it won't move. It has more discipline than you. Line up, then hold the crosshair to shoot!", "Este zombi está atado: no se moverá. Es más disciplinado que tú. ¡Alinéate y mantén pulsada la mira para disparar!"],
@@ -43,8 +43,8 @@
   "Le gros gant": ["The big glove", "El guante grande"],
   "Le petit gant": ["The small glove", "El guante pequeño"],
   "La flèche": ["The arrow", "La flecha"],
-  "Le bouclier, tenu": ["The shield, held", "El escudo, sin soltar"],
-  "★, jauge pleine": ["★, when full", "★, si está llena"],
+  "Le bouclier": ["The shield", "El escudo"],
+  "★ pleine": ["★ when full", "★ llena"],
   "RAPIDE": ["QUICK", "RÁPIDO"],
   "LOURD": ["HEAVY", "FUERTE"],
   "GARDE": ["GUARD", "GUARDIA"],
@@ -53,5 +53,11 @@
   "En boxe, un pouce tient la garde et glisse vers l'esquive, l'autre donne les trois coups. Une esquive au bon moment ouvre l'adversaire, et une garde trop longue finit par casser.": ["In boxing, one thumb holds the guard and slides up to dodge, the other throws the three punches. A well-timed dodge opens up your opponent, and a guard held too long ends up breaking.", "En el boxeo, un pulgar mantiene la guardia y se desliza para esquivar, el otro da los tres golpes. Una esquiva a tiempo abre al rival, y una guardia demasiado larga acaba rompiéndose."],
   "Le train fantôme passe aussi en mode Classique : écarte-toi des rails quand il klaxonne.": ["The ghost train now runs in Classic mode too: get off the tracks when it honks.", "El tren fantasma pasa también en el modo Clásico: apártate de las vías cuando pite."],
   "De nouveaux succès à débloquer : au Relais, face aux boss à la chaîne… et sous le train.": ["New achievements to unlock: in Relay, against the boss rush… and under the train.", "Nuevos logros por desbloquear: en Relevos, contra los jefes en cadena… y debajo del tren."],
-  "Le succès « Recruteur » restait bloqué à trois personnages sur quatre, même campagne finie. C'est réparé : si tu les as tous, il t'attend dans ta prochaine partie, avec ses crânes.": ["The “Recruiter” achievement stayed stuck at three characters out of four, even with the campaign finished. It's fixed: if you have them all, it's waiting for you in your next game, along with its skulls.", "El logro «Reclutador» se quedaba bloqueado en tres personajes de cuatro, incluso con la campaña terminada. Ya está arreglado: si los tienes todos, te espera en tu próxima partida, con sus cráneos."]
+  "Le succès « Recruteur » restait bloqué à trois personnages sur quatre, même campagne finie. C'est réparé : si tu les as tous, il t'attend dans ta prochaine partie, avec ses crânes.": ["The “Recruiter” achievement stayed stuck at three characters out of four, even with the campaign finished. It's fixed: if you have them all, it's waiting for you in your next game, along with its skulls.", "El logro «Reclutador» se quedaba bloqueado en tres personajes de cuatro, incluso con la campaña terminada. Ya está arreglado: si los tienes todos, te espera en tu próxima partida, con sus cráneos."],
+  "Les menus demandent beaucoup moins de travail à ton téléphone, et les parties un peu moins.": ["The menus ask much less work of your phone, and the games a little less.", "Los menús le piden mucho menos trabajo a tu teléfono, y las partidas un poco menos."],
+  "Six nouveaux succès et quatre fiches au bestiaire.": ["Six new achievements and four bestiary entries.", "Seis logros nuevos y cuatro fichas en el bestiario."],
+  "TIRE DES DEUX CÔTÉS": ["SHOOT ON BOTH SIDES", "DISPARA A LOS DOS LADOS"],
+  "Photo enregistrée : Galerie, album Zombie Shooter 2": ["Photo saved: Gallery, Zombie Shooter 2 album", "Foto guardada: Galería, álbum Zombie Shooter 2"],
+  "En Vagues, tu peux reprendre une partie laissée en route.": ["In Waves, you can pick up a game you left halfway.", "En Oleadas, puedes retomar una partida dejada a medias."],
+  "Quand les zombies arrivent des deux côtés, il y a deux boutons de tir : un pour la gauche, un pour la droite.": ["When zombies come from both sides, there are two fire buttons: one for the left, one for the right.", "Cuando los zombis llegan por los dos lados, hay dos botones de disparo: uno para la izquierda y otro para la derecha."]
 }

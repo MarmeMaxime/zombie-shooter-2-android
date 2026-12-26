@@ -11,7 +11,7 @@ C'est le même jeu que la [version Windows](https://github.com/MarmeMaxime/zombi
 - **Bouger** : le pouce côté gauche, n'importe où. Une petite marge au centre, puis pleine vitesse vers le haut ou le bas.
 - **Tirer** : rester appuyé n'importe où à droite.
 - **★** : le pouvoir, quand l'anneau est plein. **❤** : une vie, quand on peut la payer.
-- **Centrale** : glisser vers la droite pour avancer. **Boxe contre Gégé** : toucher à gauche pour esquiver. **Mode Boxe** : garde (à tenir) et esquive d'un côté, coup rapide, coup lourd et uppercut de l'autre.
+- **Centrale et Désert** : glisser vers la droite pour avancer. **Encerclement** : un bouton de tir de chaque côté, le perso se retourne tout seul. **Boxe contre Gégé** : toucher à gauche pour esquiver. **Mode Boxe** : garde (à tenir) et esquive d'un côté, coup rapide, coup lourd et uppercut de l'autre.
 - Options : autre façon de bouger, sensibilité, gaucher, vibrations. Une manette Bluetooth marche aussi.
 
 ## Publier une version pour les joueurs

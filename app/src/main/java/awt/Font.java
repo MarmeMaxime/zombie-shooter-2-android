@@ -29,6 +29,8 @@ public final class Font {
     private final String famille;
     private final int style;
     private final float taille, ecart;       // écart : en parts de la taille
+    private final float bord, manque;        // ce qu'Android met avant la première lettre, et ce qu'il oublie après la dernière
+    private final int hache;
     private final Paint pinceau = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG | Paint.LINEAR_TEXT_FLAG);
 
     public Font(String famille, int style, int taille) { this(famille, style, taille, 0); }
@@ -42,6 +44,13 @@ public final class Font {
         } else pinceau.setTypeface(Typeface.create(famille.equals(SANS_SERIF) ? Typeface.SANS_SERIF : Typeface.MONOSPACE, gras ? Typeface.BOLD : Typeface.NORMAL));
         if ((style & ITALIC) != 0) pinceau.setTextSkewX(-0.21f);
         pinceau.setTextSize(taille);
+        hache = Objects.hash(famille, style, taille, ecart);
+        if (ecart == 0) { bord = manque = 0; return; }
+        // Java met l'écart après chaque lettre ; Android, moitié avant et moitié après, et les plus récents rien aux deux bouts
+        float seul = avance("0"), e = ecart * taille;
+        pinceau.setLetterSpacing(ecart / pinceau.getTextScaleX());
+        manque = 2 * (seul + e) - avance("00");
+        bord = (e - manque) / 2;
     }
     public Font deriveFont(Map<TextAttribute, ?> a) {
         Object t = a.get(TextAttribute.SIZE), e = a.get(TextAttribute.TRACKING);
@@ -61,24 +70,15 @@ public final class Font {
         }
         return s == null ? t : s.toString();
     }
-    public Rectangle2D getStringBounds(String t, Object contexte) {
-        String v = enTexte(t);
-        return new Rectangle2D.Double(0, -taille, pinceau.measureText(v) + (ecart == 0 ? 0 : t.codePointCount(0, t.length()) * ecart * taille), taille * 1.2);
-    }
+    /** (measureText, lui, arrondit au-dessus.) */
+    private float avance(String t) { return pinceau.getRunAdvance(t, 0, t.length(), 0, t.length(), false, t.length()); }
+    public Rectangle2D getStringBounds(String t, Object contexte) { return new Rectangle2D.Double(0, -taille, avance(enTexte(t)) + manque, taille * 1.2); }
     void ecrire(android.graphics.Canvas c, String t, float x, float y, Paint couleur) {
-        String v = enTexte(t);
         pinceau.setColor(couleur.getColor());
         pinceau.setShader(couleur.getShader());
         pinceau.setXfermode(couleur.getXfermode());
-        if (ecart == 0) { c.drawText(v, x, y, pinceau); return; }
-        for (int i = 0; i < v.length(); ) {   // lettre par lettre : l'écart tombe au même endroit que sous Windows
-            int n = Character.charCount(v.codePointAt(i));
-            if (i + n < v.length() && v.charAt(i + n) == '\uFE0E') n++;
-            c.drawText(v, i, i + n, x, y, pinceau);
-            x += pinceau.measureText(v, i, i + n) + ecart * taille;
-            i += n;
-        }
+        c.drawText(enTexte(t), x - bord, y, pinceau);
     }
     @Override public boolean equals(Object o) { return o instanceof Font f && f.famille.equals(famille) && f.style == style && f.taille == taille && f.ecart == ecart; }
-    @Override public int hashCode() { return Objects.hash(famille, style, taille, ecart); }
+    @Override public int hashCode() { return hache; }
 }

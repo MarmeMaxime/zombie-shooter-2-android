@@ -14,9 +14,11 @@ public final class Graphics2D {
     private static final Matrix DROITE = new Matrix();
     private final Canvas c;
     private final BufferedImage image;          // celle où l'on dessine (null : l'écran)
-    private final android.graphics.Paint fond = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG), trait = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG), photo = new android.graphics.Paint(0);   // (sans lissage des bords : il laissait une ligne claire entre le buste et les jambes)
+    private final android.graphics.Paint fond = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG), trait = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG), photo = new android.graphics.Paint(0),
+        modele = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG | android.graphics.Paint.FILTER_BITMAP_FLAG);   // (sans lissage des bords : il laissait une ligne claire entre le buste et les jambes)
     private final Matrix matrice = new Matrix();
     private AffineTransform t = new AffineTransform();
+    private final RectF place = new RectF();
     private boolean bouge = true;               // la transformation a changé : à redire à la toile
     private boolean aPeindre;                   // la couleur ou l'opacité aussi : seulement au prochain dessin, car ça coûte cher
     private int depart;
@@ -146,6 +148,19 @@ public final class Graphics2D {
             }
         }
     }
+    /** Un symbole de la couleur du moment, agrandi « taille » fois. */
+    public void poser(Modele m, double x, double y, double taille) {
+        preparer();
+        float d = (float) (m.demi * taille);
+        modele.setColor(fond.getColor());
+        modele.setShader(fond.getShader());
+        modele.setXfermode(fond.getXfermode());
+        place.set((float) x - d, (float) y - d, (float) x + d, (float) y + d);
+        c.drawBitmap(m.image, null, place, modele);
+    }
+    public void segment(double x, double y, double x2, double y2) { preparer(); c.drawLine((float) x, (float) y, (float) x2, (float) y2, trait); }
+    /** Une ligne d'un pixel, comme en Java. */
+    public void drawLine(int x, int y, int x2, int y2) { segment(x + 0.5, y + 0.5, x2 + 0.5, y2 + 0.5); }
     public void fillRect(int x, int y, int l, int h) {
         if (l <= 0 || h <= 0) return;
         if (peinture instanceof Color k && direct()) { remplir(x, y, l, h, k.argb, Math.round(k.getAlpha() * melange.alpha)); return; }

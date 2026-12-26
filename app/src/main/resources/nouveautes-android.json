@@ -1,4 +1,22 @@
 [
+  { "version": "1.2.0", "textes": [
+    "Chapitre 5 de la campagne : cinq nouvelles missions, de nouveaux monstres et un nouveau boss.",
+    "Quand les zombies arrivent des deux côtés, il y a deux boutons de tir : un pour la gauche, un pour la droite.",
+    "Une fois croisés dans la campagne, les nouveaux monstres viennent aussi dans les autres modes. En Classique, méfie-toi de l'orage.",
+    "En Vagues, chaque boss a maintenant son décor.",
+    "Mission « Bouchon » : les voitures se rechargent au lieu de ne servir qu'une fois.",
+    "Six nouveaux succès et quatre fiches au bestiaire.",
+    "Des statistiques complètes, un bilan à la fin des parties et un mode photo.",
+    "En Vagues, tu peux reprendre une partie laissée en route.",
+    "Au marché noir, un grain de café ne coûte plus que 500 crânes.",
+    "Tous les écrans du jeu sont refaits : modes, personnages, vestiaire, succès, défis, bestiaire, boutique, boxe, options, fins de partie. Même barre en haut partout, plus grand, plus d'images, et ce qui est choisi est en jaune. Derrière, chaque écran a sa pièce du camp.",
+    "Nouvelle difficulté 🍼 Bébé, pour la campagne : tu ne joues pas, c'est le Sergent qui s'en charge, et il raconte tout à sa façon. Ça ouvre la suite de l'histoire, mais sans succès ni crânes.",
+    "Une mission regardée en Bébé peut toujours être gagnée pour de vrai : ses succès et ses crânes t'attendent.",
+    "Le menu principal est refait : ton personnage au milieu, dans sa tenue, avec des flèches pour en changer. Tout le reste est dans la barre du bas.",
+    "Le menu de la campagne est refait : les chapitres en onglets, les missions en images, et leurs scènes à revoir, avec l'épilogue normal et celui du hardcore.",
+    "Le jeu demande confirmation avant de se fermer depuis le menu.",
+    "Les menus demandent beaucoup moins de travail à ton téléphone, et les parties un peu moins."
+  ] },
   { "version": "1.1.8", "textes": [
     "Trois emplacements de sauvegarde : garde ta partie, et recommences-en une autre à côté. Bouton 💾 du menu principal.",
     "Boxe entre bots : un nouveau combattant entre dans l'arène. Il n'a qu'un seul coup, mais rien ne passe sa garde. À toi de voir sur qui miser.",

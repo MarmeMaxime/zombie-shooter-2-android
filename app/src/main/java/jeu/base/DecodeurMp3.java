@@ -1,4 +1,4 @@
-package jeu;
+package jeu.base;
 
 import android.media.MediaCodec;
 import android.media.MediaDataSource;
@@ -10,8 +10,8 @@ import java.nio.ByteOrder;
 import java.util.Arrays;
 
 /** Décode un MP3 avec le décodeur du téléphone : il ressort en échantillons 16 bits, au fil de la lecture. */
-final class DecodeurMp3 implements AutoCloseable {
-    final int frequence, canaux;
+public final class DecodeurMp3 implements AutoCloseable {
+    public final int frequence, canaux;
     private final MediaExtractor lecteur = new MediaExtractor();
     private final MediaCodec codec;
     private final MediaCodec.BufferInfo infos = new MediaCodec.BufferInfo();
@@ -19,7 +19,7 @@ final class DecodeurMp3 implements AutoCloseable {
     private final byte[] mp3;
     private int trame = -1;                // après un saut, on lit les trames nous-mêmes : où commence la prochaine
 
-    DecodeurMp3(byte[] mp3) {
+    public DecodeurMp3(byte[] mp3) {
         this.mp3 = mp3;
         MediaCodec c = null;
         try {

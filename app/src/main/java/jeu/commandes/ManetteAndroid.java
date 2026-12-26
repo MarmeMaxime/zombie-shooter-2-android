@@ -1,4 +1,4 @@
-package jeu;
+package jeu.commandes;
 
 import android.os.VibrationEffect;
 import android.os.Vibrator;
@@ -7,13 +7,13 @@ import android.view.KeyEvent;
 import android.view.MotionEvent;
 
 /** Une manette Bluetooth ou USB, dite par Android ; elle compte comme branchée à partir de son premier bouton. Les vibrations, elles, sont celles du téléphone. */
-final class ManetteAndroid implements Manette.Source {
+public final class ManetteAndroid implements Manette.Source {
     private final Vibrator vibreur;
     private volatile int appareil = -1, boutons, croix;
     private volatile double axeX, axeY;
     private long verifiee;
 
-    ManetteAndroid(Vibrator v) { vibreur = v; }
+    public ManetteAndroid(Vibrator v) { vibreur = v; }
 
     @Override public Manette.Etat lire() {
         if (appareil < 0) return null;
@@ -28,7 +28,7 @@ final class ManetteAndroid implements Manette.Source {
         if (force <= 0) vibreur.cancel(); else vibreur.vibrate(VibrationEffect.createOneShot(1000, (int) Math.max(1, Math.min(255, 40 + 215 * force))));
     }
     /** Un bouton ; rend true si c'en est un de manette. */
-    boolean touche(KeyEvent e, boolean appui) {
+    public boolean touche(KeyEvent e, boolean appui) {
         if (!e.isFromSource(InputDevice.SOURCE_GAMEPAD) && !e.isFromSource(InputDevice.SOURCE_JOYSTICK)) return false;
         Manette.Bouton b = switch (e.getKeyCode()) {
             case KeyEvent.KEYCODE_BUTTON_A -> Manette.Bouton.A;
@@ -51,7 +51,7 @@ final class ManetteAndroid implements Manette.Source {
         return true;
     }
     /** Le stick, la croix et les gâchettes. */
-    boolean bouger(MotionEvent e) {
+    public boolean bouger(MotionEvent e) {
         if (!e.isFromSource(InputDevice.SOURCE_JOYSTICK) || e.getActionMasked() != MotionEvent.ACTION_MOVE) return false;
         appareil = e.getDeviceId();
         axeX = e.getAxisValue(MotionEvent.AXIS_X);

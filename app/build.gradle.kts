@@ -34,8 +34,8 @@ android {
     packaging { resources { for (l in 1040..1440 step 40) excludes += "decors/*-$l.png"; excludes += "icone.png" } }
 }
 
-/** Prend le code du jeu dans code/src/jeu, et l'adapte au téléphone :
- *  - une classe réécrite dans src/main/java/jeu remplace celle du même nom ;
+/** Prend le code du jeu dans code/src/jeu et ses sous-dossiers, et l'adapte au téléphone :
+ *  - une classe réécrite dans src/main/java/jeu remplace celle du même dossier et du même nom ;
  *  - java.awt devient awt (nos classes de dessin pour Android) ;
  *  - les petites retouches de retouches.txt sont faites. Si un passage n'existe plus, la construction s'arrête et dit lequel. */
 abstract class AdapterLeJeu : DefaultTask() {
@@ -48,8 +48,8 @@ abstract class AdapterLeJeu : DefaultTask() {
         val but = sortie.get().asFile.resolve("jeu")
         but.deleteRecursively()
         but.mkdirs()
-        val reecrites = android.get().asFile.list()!!.toSet()
-        // retouches.txt : « === Fichier.java », puis des paires « --- » ancien « +++ » nouveau
+        val reecrites = android.get().asFile.let { d -> d.walk().filter { it.isFile }.map { it.relativeTo(d).invariantSeparatorsPath }.toSet() }
+        // retouches.txt : « === dossier/Fichier.java », puis des paires « --- » ancien « +++ » nouveau
         val parFichier = mutableMapOf<String, MutableList<Pair<String, String>>>()
         for (partie in ("\n" + retouches.get().asFile.readText().replace("\r", "")).split("\n=== ").drop(1)) {
             val fichier = partie.substringBefore("\n").trim()
@@ -58,24 +58,27 @@ abstract class AdapterLeJeu : DefaultTask() {
                 parFichier.getOrPut(fichier) { mutableListOf() } += ancien.trimEnd('\n') to nouveau.trimEnd('\n')
             }
         }
-        for (f in jeu.get().asFile.listFiles()!!.filter { it.name.endsWith(".java") && it.name !in reecrites }) {
+        val source = jeu.get().asFile
+        for (f in source.walk().filter { it.extension == "java" }) {
+            val nom = f.relativeTo(source).invariantSeparatorsPath
+            if (nom in reecrites) continue
             var t = f.readText().replace("\r", "")
-            for ((ancien, nouveau) in parFichier.remove(f.name).orEmpty()) {
+            for ((ancien, nouveau) in parFichier.remove(nom).orEmpty()) {
                 if (ancien.endsWith("\n…")) {   // … : jusqu'à la fin du fichier
                     val debut = ancien.removeSuffix("\n…")
-                    if (debut !in t) throw GradleException("retouches.txt : passage introuvable dans ${f.name} :\n$debut")
+                    if (debut !in t) throw GradleException("retouches.txt : passage introuvable dans $nom :\n$debut")
                     t = t.substringBefore(debut) + nouveau
                 } else {
-                    if (ancien !in t) throw GradleException("retouches.txt : passage introuvable dans ${f.name} :\n$ancien")
+                    if (ancien !in t) throw GradleException("retouches.txt : passage introuvable dans $nom :\n$ancien")
                     t = t.replace(ancien, nouveau)
                 }
             }
             t = t.replace("javax.sound.sampled", "awt.son").replace("java.awt", "awt")
                 // Des méthodes que les téléphones d'avant Android 15 n'ont pas
-                .replace(".getFirst()", ".get(0)").replace(".removeFirst()", ".remove(0)").replace(Regex("(\\w+)\\.getLast\\(\\)"), "$1.get($1.size() - 1)")
-                .replace(Regex("(\\w+)\\.removeLast\\(\\)"), "$1.remove($1.size() - 1)")
+                .replace(".getFirst()", ".get(0)").replace(".removeFirst()", ".remove(0)").replace(Regex("([\\w.]+)\\.getLast\\(\\)"), "$1.get($1.size() - 1)")
+                .replace(Regex("([\\w.]+)\\.removeLast\\(\\)"), "$1.remove($1.size() - 1)")
                 .replace(".toList()", ".collect(java.util.stream.Collectors.toList())")
-            but.resolve(f.name).writeText(t)
+            but.resolve(nom).apply { parentFile.mkdirs() }.writeText(t)
         }
         if (parFichier.isNotEmpty()) throw GradleException("retouches.txt : fichiers introuvables ou réécrits : ${parFichier.keys}")
     }

@@ -27,6 +27,11 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.function.Consumer;
+import jeu.base.Anciens;
+import jeu.base.MiseAJour;
+import jeu.commandes.ManetteAndroid;
+import jeu.progression.Progres;
+import jeu.progression.Sauvegarde;
 
 /** L'appli Android : son écran, et tout ce que le téléphone envoie (doigts, retour, clavier, manette). Le jeu, lui, tourne dans Fenetre. */
 public final class Appli extends Activity implements SurfaceHolder.Callback {

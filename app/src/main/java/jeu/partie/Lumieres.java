@@ -1,17 +1,18 @@
-package jeu;
+package jeu.partie;
 
 import android.graphics.*;
 import android.os.Build;
+import jeu.base.Monde;
 
 /** Le disco et l'ivresse de Vertige, calculés par la carte graphique du téléphone (le processeur n'y arriverait pas) : mêmes formules, même image. */
-final class Lumieres {
+public final class Lumieres {
     /** L'ivresse demande un programme de carte graphique, qui existe depuis Android 13 ; avant, Vertige s'en charge. */
-    static final boolean IVRESSE = Build.VERSION.SDK_INT >= 33;
+    public static final boolean IVRESSE = Build.VERSION.SDK_INT >= 33;
     private static final Paint PEINTURE = new Paint(Paint.ANTI_ALIAS_FLAG);
     private Object scene, vagues;                 // un RenderNode et un RuntimeShader (Android 13)
 
     /** Les lumières, par-dessus la partie ; la toile est à l'échelle du monde. */
-    static void disco(Canvas c, int niveau) {
+    public static void disco(Canvas c, int niveau) {
         Vertige.Disco n = Vertige.DISCO[niveau];
         float l = (float) Monde.largeur, h = (float) Monde.HAUTEUR;
         double t = System.nanoTime() / 1e9 % 100000;
@@ -78,14 +79,14 @@ final class Lumieres {
             return image.eval(s);
         }""";
     /** La toile où dessiner la partie (l × h pixels), avant de la faire tanguer. */
-    @android.annotation.TargetApi(33) Canvas toile(int l, int h) {
+    @android.annotation.TargetApi(33) public Canvas toile(int l, int h) {
         if (scene == null) scene = new RenderNode("partie");
         RenderNode r = (RenderNode) scene;
         r.setPosition(0, 0, l, h);
         return r.beginRecording(l, h);
     }
     /** La pose sur l'écran, penchée et ondulée ; echelle : pixels par unité du monde. */
-    @android.annotation.TargetApi(33) void tanguer(Canvas ecran, int l, int h, double echelle, int niveau) {
+    @android.annotation.TargetApi(33) public void tanguer(Canvas ecran, int l, int h, double echelle, int niveau) {
         RenderNode r = (RenderNode) scene;
         r.endRecording();
         if (vagues == null) vagues = new RuntimeShader(VAGUES);
