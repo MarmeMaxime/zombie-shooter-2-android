@@ -186,13 +186,13 @@ public final class Tactile {
 
         // Le pouvoir : l'anneau se remplit, puis l'étoile s'allume
         double x = pouvoirX(), y = pouvoirY();
-        boolean pret = p.pouvoir.pret() && !boxe;
+        boolean pret = p.pouvoir.pret() && !boxe, bloque = p.pouvoir.bloque();   // (un contrat des Vagues)
         double part = Monde.borner((double) p.pouvoir.charge / p.pouvoir.requis(), 0, 1), pouls = pret ? 1 + 0.05 * Math.sin(t * 7) : 1;
         if (pret) for (int k = 4; k > 0; k--) { g.setColor(new Color(255, 210, 60, 26)); ovale(g, x, y, POUVOIR * pouls + k * 3, POUVOIR * pouls + k * 3); }
         rond(g, x, y, POUVOIR * pouls, pret ? new Color(150, 105, 0, 190) : new Color(0, 0, 0, 90), new Color(255, 255, 255, boxe ? 150 : 70));
-        if (!boxe && (part > 0 || pret)) { g.setColor(new Color(255, 210, 60, 235)); trait(g, 4); double r = POUVOIR * pouls - 1; g.draw(new Arc2D.Double(x - r, y - r, 2 * r, 2 * r, 90, -359.9 * (pret ? 1 : part), Arc2D.OPEN)); }
-        g.setColor(pret || boxe ? new Color(255, 225, 110, 255) : new Color(255, 255, 255, 120));
-        etoile(g, x, pret || boxe ? y : y - 5, pret ? 21 * pouls : 17);
+        if (!boxe && (part > 0 || pret)) { g.setColor(bloque ? new Color(150, 150, 150, 150) : new Color(255, 210, 60, 235)); trait(g, 4); double r = POUVOIR * pouls - 1; g.draw(new Arc2D.Double(x - r, y - r, 2 * r, 2 * r, 90, -359.9 * (pret ? 1 : part), Arc2D.OPEN)); }
+        if (bloque) ui.emoji("u1f512", x, y - 5, 18);
+        else { g.setColor(pret || boxe ? new Color(255, 225, 110, 255) : new Color(255, 255, 255, 120)); etoile(g, x, pret || boxe ? y : y - 5, pret ? 21 * pouls : 17); }
         if (!pret && !boxe) ui.texte((int) (100 * part) + "%", x, y + 21, 10.5, true, "#dddddd");
 
         // Une vie à acheter : le bouton n'est là que si on a de quoi

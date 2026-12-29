@@ -1,4 +1,13 @@
 [
+  { "version": "1.2.2", "textes": [
+    "Un bouton « Camp » dans le menu : visite le camp en grand et entre dans les tentes. Elles se remplissent avec la campagne.",
+    "Au camp, tout se touche et tout réagit. Attention, certains n'aiment pas qu'on fouille chez eux.",
+    "Un album photo, avec toutes tes photos. Accroche ta préférée dans la tente.",
+    "Le camp suit l'heure et la saison de ton téléphone : jour, nuit, neige, feuilles mortes, et quelques fêtes.",
+    "En Vagues, des contrats : accepte une contrainte le temps d'une vague pour gagner plus de points.",
+    "Mission « L'Encerclement » un peu moins dure.",
+    "Sur les téléphones un peu anciens, gagner une mission en Bébé ou ouvrir les statistiques pouvait fermer le jeu. C'est réparé."
+  ] },
   { "version": "1.2.0", "textes": [
     "Chapitre 5 de la campagne : cinq nouvelles missions, de nouveaux monstres et un nouveau boss.",
     "Quand les zombies arrivent des deux côtés, il y a deux boutons de tir : un pour la gauche, un pour la droite.",

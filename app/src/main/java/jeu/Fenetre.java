@@ -23,6 +23,7 @@ import jeu.base.Son;
 import jeu.boutique.EcranCaisses;
 import jeu.boutique.EcranPremium;
 import jeu.boxe.Parfait;
+import jeu.camp.Tente;
 import jeu.campagne.Bebe;
 import jeu.campagne.Campagne;
 import jeu.campagne.EcranScene;
@@ -38,6 +39,7 @@ import jeu.ecrans.EcranVestiaire;
 import jeu.ecrans.FondMenu;
 import jeu.ecrans.Menu;
 import jeu.ecrans.MenuPrincipal;
+import jeu.ecrans.SurCamp;
 import jeu.ecrans.Ui;
 import jeu.modes.Entrainement;
 import jeu.partie.Conseils;
@@ -100,6 +102,7 @@ public final class Fenetre {
     /** Reprend les réglages de la sauvegarde (au lancement, et après un import). */
     public void relire() {
         Campagne.migrer();
+        Tente.migrer();
         Langue.choisir(Sauvegarde.lire("langue", "fr"));
         String nom = Sauvegarde.lire("perso", "SOLDAT");
         perso = Perso.SOLDAT;
@@ -131,6 +134,8 @@ public final class Fenetre {
     public void difficulte(boolean h) { Bebe.choisir(false); hardcore = h; Sauvegarde.ecrire("hardcore", h); }
     /** Ouvre cette page dans le navigateur du téléphone. */
     public void ouvrirPage(String adresse) { Appli a = appli; if (a != null) a.ouvrirPage(adresse); }
+    /** Montre cette photo dans la galerie ; « rate » si aucune appli ne sait le faire. */
+    public void ouvrirPhoto(String nom, Runnable rate) { Appli a = appli; if (a != null) a.ouvrirPhoto(nom, () -> faire(rate)); }
     public void partagerErreurs() { Appli a = appli; if (a != null) a.partagerErreurs(); }
     /** Rend la main au téléphone ; le jeu reste prêt derrière. */
     public void quitter() { Sauvegarde.sauver(); Appli a = appli; if (a != null) a.runOnUiThread(() -> a.moveTaskToBack(true)); }
@@ -219,7 +224,8 @@ public final class Fenetre {
                 if (nue) copier();
             }
             rates = 0;
-            if (++images == 120) MiseAJour.demarrer(this::faire);
+            if (++images == 3) fond.preparer();      // le titre est affiché : rien ne bouge encore sous le doigt
+            if (images == 120) MiseAJour.demarrer(this::faire);
         } catch (RuntimeException | StackOverflowError e) { panne(e); }
     }
     /** Une photo de l'écran tel qu'il est, sans rien de l'interface. */
@@ -249,7 +255,7 @@ public final class Fenetre {
     private boolean auRepos(long maintenant) {
         double calme = (maintenant - geste) / 1e9;
         if (ecran instanceof EcranJeu j) return !j.jouable() && calme > 2;
-        if (ecran instanceof MenuPrincipal) return calme > 20;      // le camp vit : on attend d'être sûr que personne ne regarde
+        if (ecran instanceof SurCamp) return calme > 20;      // le camp vit : on attend d'être sûr que personne ne regarde
         return calme > 2 && !(ecran instanceof EcranScene || ecran instanceof EcranCaisses || ecran instanceof EcranPremium);
     }
     /** Plutôt que de fermer l'appli : on note l'erreur, et on revient au menu. */

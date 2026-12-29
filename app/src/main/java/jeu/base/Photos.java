@@ -15,12 +15,13 @@ import java.time.format.DateTimeFormatter;
 public final class Photos {
     private static final String NOM = "Zombie Shooter 2";
     public static final String LIEU = "Galerie, album " + NOM;
+    static final String DOSSIER = Environment.DIRECTORY_PICTURES + "/" + NOM + "/";
 
     public static void ecrire(ContentResolver galerie, Bitmap image) throws IOException {
         ContentValues v = new ContentValues();
         v.put(MediaStore.Images.Media.DISPLAY_NAME, LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH-mm-ss")) + ".png");
         v.put(MediaStore.Images.Media.MIME_TYPE, "image/png");
-        v.put(MediaStore.Images.Media.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/" + NOM);
+        v.put(MediaStore.Images.Media.RELATIVE_PATH, DOSSIER);
         v.put(MediaStore.Images.Media.IS_PENDING, 1);           // cachée tant qu'elle n'est pas entière
         Uri u = galerie.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, v);
         if (u == null) throw new IOException("galerie fermée");

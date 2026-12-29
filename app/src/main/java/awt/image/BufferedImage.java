@@ -51,6 +51,16 @@ public final class BufferedImage extends Image {
     }
     public int getRGB(int x, int y) { return lire()[y * largeur + x]; }
     public void setRGB(int x, int y, int c) { lire()[y * largeur + x] = c; tableauNeuf = true; }
+    /** Un rectangle de pixels d'un coup ; « pas » : d'une ligne à l'autre dans le tableau (null : un neuf). */
+    public int[] getRGB(int x, int y, int l, int h, int[] vers, int depart, int pas) {
+        int[] r = vers != null ? vers : new int[depart + h * pas], p = lire();
+        for (int j = 0; j < h; j++) System.arraycopy(p, (y + j) * largeur + x, r, depart + j * pas, l);
+        return r;
+    }
+    public void setRGB(int x, int y, int l, int h, int[] de, int depart, int pas) {
+        int[] p = pixels();
+        for (int j = 0; j < h; j++) System.arraycopy(de, depart + j * pas, p, (y + j) * largeur + x, l);
+    }
     /** Les pixels eux-mêmes, à changer directement. */
     public int[] pixels() { lire(); tableauNeuf = true; return pixels; }
     public Graphics2D createGraphics() { return new Graphics2D(new Canvas(bitmap()), this); }

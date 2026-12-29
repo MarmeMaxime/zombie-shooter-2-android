@@ -77,6 +77,7 @@ abstract class AdapterLeJeu : DefaultTask() {
                 // Des méthodes que les téléphones d'avant Android 15 n'ont pas
                 .replace(".getFirst()", ".get(0)").replace(".removeFirst()", ".remove(0)").replace(Regex("([\\w.]+)\\.getLast\\(\\)"), "$1.get($1.size() - 1)")
                 .replace(Regex("([\\w.]+)\\.removeLast\\(\\)"), "$1.remove($1.size() - 1)")
+                .replace(Regex(": ([^:;\n]+)\\.reversed\\(\\)\\)"), ": jeu.base.Anciens.envers($1))")
                 .replace(".toList()", ".collect(java.util.stream.Collectors.toList())")
             but.resolve(nom).apply { parentFile.mkdirs() }.writeText(t)
         }

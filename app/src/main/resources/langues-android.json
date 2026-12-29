@@ -59,5 +59,9 @@
   "TIRE DES DEUX CÔTÉS": ["SHOOT ON BOTH SIDES", "DISPARA A LOS DOS LADOS"],
   "Photo enregistrée : Galerie, album Zombie Shooter 2": ["Photo saved: Gallery, Zombie Shooter 2 album", "Foto guardada: Galería, álbum Zombie Shooter 2"],
   "En Vagues, tu peux reprendre une partie laissée en route.": ["In Waves, you can pick up a game you left halfway.", "En Oleadas, puedes retomar una partida dejada a medias."],
-  "Quand les zombies arrivent des deux côtés, il y a deux boutons de tir : un pour la gauche, un pour la droite.": ["When zombies come from both sides, there are two fire buttons: one for the left, one for the right.", "Cuando los zombis llegan por los dos lados, hay dos botones de disparo: uno para la izquierda y otro para la derecha."]
+  "Quand les zombies arrivent des deux côtés, il y a deux boutons de tir : un pour la gauche, un pour la droite.": ["When zombies come from both sides, there are two fire buttons: one for the left, one for the right.", "Cuando los zombis llegan por los dos lados, hay dos botones de disparo: uno para la izquierda y otro para la derecha."],
+  "Le camp suit l'heure et la saison de ton téléphone : jour, nuit, neige, feuilles mortes, et quelques fêtes.": ["The camp follows your phone's time and season: day, night, snow, dead leaves, and a few holidays.", "El campamento sigue la hora y la estación de tu teléfono: día, noche, nieve, hojas secas y algunas fiestas."],
+  "Sur les téléphones un peu anciens, gagner une mission en Bébé ou ouvrir les statistiques pouvait fermer le jeu. C'est réparé.": ["On slightly older phones, winning a mission in Baby or opening the statistics could close the game. It's fixed.", "En los teléfonos algo antiguos, ganar una misión en Bebé o abrir las estadísticas podía cerrar el juego. Ya está arreglado."],
+  "Voir dans la galerie": ["Open in the gallery", "Ver en la galería"],
+  "Impossible d'ouvrir la galerie.": ["Can't open the gallery.", "No se puede abrir la galería."]
 }

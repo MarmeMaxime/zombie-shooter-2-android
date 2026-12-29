@@ -3,6 +3,9 @@ package jeu.base;
 import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.*;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 import java.util.function.Function;
 import java.util.regex.*;
 
@@ -20,5 +23,8 @@ public final class Anciens {
         while (m.find()) m.appendReplacement(s, Matcher.quoteReplacement(par.apply(m.toMatchResult())));
         return m.appendTail(s).toString();
     }
+    /** La même liste, à l'envers. */
+    public static <T> List<T> envers(List<T> l) { List<T> r = new ArrayList<>(l); Collections.reverse(r); return r; }
+    public static <T> T dernier(List<T> l) { return l.get(l.size() - 1); }
     private Anciens() { }
 }

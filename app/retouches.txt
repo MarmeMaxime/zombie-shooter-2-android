@@ -111,14 +111,6 @@ paragraphe(ui.g, "Rien que pour s'amuser : ni crânes, ni succès, ni défis, ni
 +++
     @Override public void retour() { f.montrer(new EcranQuitter(f)); }
 ---
-Math.max(6, x - l / 2)
-+++
-Math.max(ui.marge() + 6, x - l / 2)
----
-Monde.borner(x - 60, 8,
-+++
-Monde.borner(x - 60, ui.marge() + 8,
----
 suite == null ? 211 : 241, haut = bas + 37;
 +++
 suite == null ? 198 : 236, haut = bas + 42;
@@ -190,6 +182,147 @@ x, y + 40, 44, 48, 17,
 x + l - 36, y + 46, 36, 36, 15,
 +++
 x + l - 44, y + 40, 44, 48, 17,
+
+=== ecrans/FondMenu.java
+---
+    private static final double SAUT = 0.3;
++++
+    /** Peint le camp d'avance, pendant l'écran titre. */
+    public void preparer() { climat.preparer(); }
+    private static final double SAUT = 0.3;
+
+=== ecrans/SurCamp.java
+---
+Math.max(6, x - l / 2)
++++
+Math.max(ui.marge() + 6, x - l / 2)
+---
+Monde.borner(x - 60, 8,
++++
+Monde.borner(x - 60, ui.marge() + 8,
+
+=== camp/EcranCamp.java
+---
+    @Override protected double decalage() { return Math.round(Monde.largeur / 2 - MILIEU); }
++++
+    static int bord() { return (int) Math.round(Monde.largeur / 2 - MILIEU); }
+    @Override protected double decalage() { return bord(); }
+---
+ui.l - 124, haut + 12, 112, 32, 13,
++++
+ui.bord() - 136, haut + 12, 124, 40, 14,
+
+=== camp/EcranTente.java
+---
+        if (dialogue.ouvert()) return;
++++
+        if (dialogue.ouvert()) { dialogue.toucher(); return; }
+---
+ui.cx() - 384, y, 112, 34, 13,
++++
+ui.cx() - 384, y - 3, 124, 42, 14,
+---
+"◀", ui.cx() - 168, y, 44, 34, 15,
++++
+"◀", ui.cx() - 178, y - 3, 54, 42, 17,
+---
+"▶", ui.cx() + 124, y, 44, 34, 15,
++++
+"▶", ui.cx() + 124, y - 3, 54, 42, 17,
+---
+ui.cx() - 118, y, 236, 34, Ui.BORD
++++
+ui.cx() - 118, y - 3, 236, 42, Ui.BORD
+
+=== camp/Climat.java
+---
+gauche = (int) Math.ceil(Math.max(0, aGauche)), droite = (int) Math.ceil(aDroite);
++++
+gauche = EcranCamp.bord(), droite = (int) Math.ceil(Monde.largeur + jeu.ecrans.FondMenu.recul());   // le même sol pour le menu et pour l'écran du camp : on passe de l'un à l'autre sans attendre
+---
+    /** Le camp entre -aGauche et aDroite (0 : son bord d'origine). */
+    public void sol(Graphics2D g, double aGauche, double aDroite) {
++++
+    public void sol(Graphics2D g, double aGauche, double aDroite) {
+        preparer();
+        image(g, sol, -this.gauche, 0, sol.getWidth(), sol.getHeight());
+        reactions.gestes(g, null);
+    }
+    /** Le peint, si quelque chose a changé. */
+    public void preparer() {
+---
+            i.dispose();
+        }
+        image(g, sol, -this.gauche, 0, sol.getWidth(), sol.getHeight());
+        reactions.gestes(g, null);
+    }
++++
+            i.dispose();
+        }
+    }
+---
+arriere(i, gauche);
++++
+arriere(sol, gauche);
+---
+    private static void arriere(Graphics2D g, int l) {
+        BufferedImage camp = Images.une("decors/camp-1440");
++++
+    private static void arriere(BufferedImage image, int l) {
+        BufferedImage camp = Images.une("decors/camp-1000");
+        int[] pixels = image.pixels();          // directement : par la toile, le téléphone met dix fois plus de temps
+        int large = image.getWidth();
+---
+            g.setColor(new Color((int) Math.min(255, (c >> 16) * k), (int) Math.min(255, (c >> 8 & 255) * k), (int) Math.min(255, (c & 255) * k)));
+            g.fillRect(x, y, 2, 2);
+        }
++++
+            int teinte = 0xff000000 | (int) Math.min(255, (c >> 16) * k) << 16 | (int) Math.min(255, (c >> 8 & 255) * k) << 8 | (int) Math.min(255, (c & 255) * k), i = y * large + x;
+            pixels[i] = pixels[i + 1] = pixels[i + large] = pixels[i + large + 1] = teinte;
+        }
+        Graphics2D g = image.createGraphics();
+---
+x, 0, x + 1, 400, null);
++++
+x, 0, x + 1, 400, null);
+        g.dispose();
+---
+        for (int i = 0; i < p.length; i++) if (sable[i] && s != Saison.ETE) {
+            int x = (i % l - gauche) / 2, y = i / l / 2;         // par carrés de deux
+            double clair = Math.min(1.12, (p[i] >> 16 & 255) / 184.0), n = tache(2 * x, 2 * y, 5) * 0.75 + hasard(x, y, 6) * 0.25;
++++
+        double[] taches = new double[l];        // celles de la ligne du dessus : les deux lignes d'un carré ont les mêmes
+        for (int i = 0; i < p.length; i++) if (s != Saison.ETE) {
+            int c = i % l, x = (c - gauche) / 2, y = i / l / 2;         // par carrés de deux
+            if (i / l % 2 == 0) taches[c] = c > 0 && x == (c - 1 - gauche) / 2 ? taches[c - 1] : tache(2 * x, 2 * y, 5) * 0.75 + hasard(x, y, 6) * 0.25;
+            if (!sable[i]) continue;
+            double clair = Math.min(1.12, (p[i] >> 16 & 255) / 184.0), n = taches[c];
+
+=== camp/Reactions.java
+---
+Math.clamp(
++++
+jeu.base.Monde.borner(
+
+=== camp/EcranAlbum.java
+---
+import java.awt.Desktop;
+import java.awt.EventQueue;
++++
+---
+        ui.bouton("Ouvrir le dossier", droite + 14, y + 206, 216, 34, 13, Ui.Style.CONTOUR, this::dossier);
+        if (rate) { ui.texte("Impossible d'ouvrir le dossier :", droite + 122, y + 258, 11, false, "#999999"); ui.ajuste(Langue.fixe(Photos.LIEU), droite + 122, y + 273, 11, false, 216, "#999999", 0); }
++++
+        if (!vide) ui.bouton("Voir dans la galerie", droite + 14, y + 208, 216, 40, 13.5, Ui.Style.CONTOUR, this::dossier);
+        if (rate) { ui.texte("Impossible d'ouvrir la galerie.", droite + 122, y + 268, 11, false, "#999999"); }
+---
+        EventQueue.invokeLater(() -> {
+            try { Files.createDirectories(Photos.dossier()); Desktop.getDesktop().open(Photos.dossier().toFile()); rate = false; }
+            catch (IOException | RuntimeException e) { rate = true; }
+        });
++++
+        rate = false;
+        f.ouvrirPhoto(Album.photos().get(page).getFileName().toString(), () -> rate = true);
 
 === ecrans/EcranTitre.java
 ---
@@ -280,6 +413,23 @@ Tape une commande, puis Entrée
 +++
 Tape une commande, puis Envoyer
 
+=== campagne/Mission.java
+---
+recit().liste("apres").getLast()
++++
+Anciens.dernier(recit().liste("apres"))
+---
+import jeu.base.Donnees;
++++
+import jeu.base.Anciens;
+import jeu.base.Donnees;
+
+=== modes/Duel.java
+---
+equipe.reversed()
++++
+jeu.base.Anciens.envers(equipe)
+
 === modes/Entrainement.java
 ---
 Monte avec " + touche(Commande.HAUT) + ", descends avec " + touche(Commande.BAS) + ". Exécution !"
@@ -344,6 +494,10 @@ ui.l - 70 - l
 ui.bord() - 70 - l
 
 === ecrans/EcranJeu.java
+---
+        ui.texte("Contrat pour la prochaine vague", m, y - 9, 14, true, CONTRAT);
++++
+        ui.ajuste("Contrat pour la prochaine vague", m, y - 9, 14, true, l, CONTRAT, 0);
 ---
         String t = Manette.branchee() ? "A : photo · B : retour" : "Espace : photo · Échap : retour";
         double l = largeur(ui.g, t, police(12.5, true, 0)) + 24;
@@ -447,6 +601,10 @@ Math.min(ui.l - 2 * ui.marge() - 430, 760)
     }
 
 === ecrans/EcranStats.java
+---
+m.toArray(String[]::new)
++++
+m.toArray(new String[0])
 ---
     public static String nombre(int n) { return String.format(Locale.FRANCE, "%,d", n).replace('\u202f', '\u00a0'); }
 +++

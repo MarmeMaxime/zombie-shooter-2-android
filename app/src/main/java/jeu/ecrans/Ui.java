@@ -155,6 +155,8 @@ public final class Ui {
     /* ---------- Clavier et manette ---------- */
     private static void regler(Bouton b, double v) { b.reglage.accept(Math.round(Monde.borner(v, 0, 1) * 20) / 20.0); }
     private boolean sous(Boite b) { return sourisX >= b.x() && sourisX < b.x() + b.l() && sourisY >= b.y() && sourisY < b.y() + b.h(); }
+    /** Après un appui du doigt, Entrée revient au bouton principal (aux flèches ou à la manette, on reste où on est). */
+    void revenir() { if (!clavier) focus = -1; }
     private int choisi() { return focus >= 0 && focus < boutons.size() ? focus : parDefaut; }
     public void valider() { if (choisi() < boutons.size()) presser(boutons.get(choisi())); }
     private void presser(Bouton b) {

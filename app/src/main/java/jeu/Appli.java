@@ -27,6 +27,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.function.Consumer;
+import jeu.base.Album;
 import jeu.base.Anciens;
 import jeu.base.MiseAJour;
 import jeu.commandes.ManetteAndroid;
@@ -47,6 +48,7 @@ public final class Appli extends Activity implements SurfaceHolder.Callback {
         if (jeu == null) {
             System.setProperty("sauvegarde", new File(getFilesDir(), "sauvegarde.properties").getPath());
             Font.charger(getAssets());
+            Album.galerie = getApplicationContext().getContentResolver();
             jeu = new Fenetre(new ManetteAndroid((Vibrator) getSystemService(Context.VIBRATOR_SERVICE)));
         }
         jeu.appli = this;
@@ -128,6 +130,7 @@ public final class Appli extends Activity implements SurfaceHolder.Callback {
         @Override public boolean onKeyDown(int code, android.view.KeyEvent e) {
             if (jeu.source.touche(e, true)) return true;
             int c = traduire(code);
+            if (c == 0 && ecrit && e.getUnicodeChar() > 0) { taper(e); return true; }   // dans la console : / et les autres signes
             if (c == 0) return super.onKeyDown(code, e);
             if (e.getRepeatCount() == 0) jeu.faire(() -> jeu.touche(c, true));
             taper(e);
@@ -191,6 +194,15 @@ public final class Appli extends Activity implements SurfaceHolder.Callback {
             try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(adresse))); }
             catch (android.content.ActivityNotFoundException e) { System.err.println("Pas de navigateur : " + e.getMessage()); }
         });
+    }
+    void ouvrirPhoto(String nom, Runnable rate) {
+        new Thread(() -> {                                  // (la galerie peut être lente à répondre)
+            Uri u = Album.adresse(nom);
+            runOnUiThread(() -> {
+                try { if (u == null) rate.run(); else startActivity(new Intent(Intent.ACTION_VIEW).setDataAndType(u, "image/png").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)); }
+                catch (android.content.ActivityNotFoundException e) { System.err.println("Pas de galerie : " + e.getMessage()); rate.run(); }
+            });
+        }, "galerie").start();
     }
     /** Ouvre le menu de partage avec erreurs.txt : c'est le joueur qui choisit à qui l'envoyer. */
     void partagerErreurs() {

@@ -19,6 +19,7 @@ public final class Graphics2D {
     private final Matrix matrice = new Matrix();
     private AffineTransform t = new AffineTransform();
     private final RectF place = new RectF();
+    private final android.graphics.Rect morceau = new android.graphics.Rect();
     private boolean bouge = true;               // la transformation a changé : à redire à la toile
     private boolean aPeindre;                   // la couleur ou l'opacité aussi : seulement au prochain dessin, car ça coûte cher
     private int depart;
@@ -181,6 +182,13 @@ public final class Graphics2D {
         c.setMatrix(matrice);
         c.drawBitmap(((BufferedImage) i).bitmap(), 0, 0, photo);
         bouge = true;
+    }
+    /** Le morceau (sx1, sy1)-(sx2, sy2) de l'image, dans le rectangle (x1, y1)-(x2, y2). */
+    public void drawImage(Image i, int x1, int y1, int x2, int y2, int sx1, int sy1, int sx2, int sy2, Object rien) {
+        preparer();
+        place.set(x1, y1, x2, y2);
+        morceau.set(sx1, sy1, sx2, sy2);
+        c.drawBitmap(((BufferedImage) i).bitmap(), morceau, place, photo);
     }
     public void dispose() { c.restoreToCount(depart); }
 }
