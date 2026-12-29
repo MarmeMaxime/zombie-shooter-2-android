@@ -1,7 +1,8 @@
 # Envoie une nouvelle version AUX JOUEURS :   powershell -ExecutionPolicy Bypass -File publier.ps1 1.2
 # C'est la seule facon de le faire : committer et pousser ne change rien pour eux.
 # Fabrique et signe le jeu ici, puis l'envoie a GitHub, qui le publie (quelques minutes, onglet Actions du depot).
-param([Parameter(Mandatory)][string]$Version)
+# Pour partir d'une version Java precise :   ... -File publier.ps1 1.2.2 v1.2.2
+param([Parameter(Mandatory)][string]$Version, [string]$VersionJava = 'HEAD')
 $ErrorActionPreference = 'Stop'
 Set-Location $PSScriptRoot
 function Invoke-Git { & git @args; if ($LASTEXITCODE -ne 0) { throw "git $($args[0]) a echoue" } }
@@ -20,15 +21,15 @@ if ($Version -ne $ancienne) {
     Invoke-Git commit -q -m "Version $Version"
 }
 if (-not $env:JAVA_HOME) { $env:JAVA_HOME = "$env:ProgramFiles\Android\Android Studio\jbr" }
-# Le jeu Java tel qu'il est dans son dernier commit : ce qui est en cours dans son dossier ne part pas chez les joueurs
+# Le jeu Java tel qu'il est dans son dernier commit (ou dans la version demandee) : ce qui est en cours dans son dossier ne part pas chez les joueurs
 $java = Join-Path $env:TEMP "zs2-java-$PID"
 New-Item -ItemType Directory $java | Out-Null
 try {
-    Invoke-Git -C ..\zombie-shooter-2-java -c core.autocrlf=false archive --format=zip -o "$java\jeu.zip" HEAD code/src code/ressources
+    Invoke-Git -C ..\zombie-shooter-2-java -c core.autocrlf=false archive --format=zip -o "$java\jeu.zip" $VersionJava code/src code/ressources
     New-Item -ItemType Directory "$java\jeu" | Out-Null
     & "$env:SystemRoot\System32\tar.exe" -xf "$java\jeu.zip" -C "$java\jeu"
     if ($LASTEXITCODE -ne 0) { throw 'La copie du jeu Java a echoue.' }
-    Write-Host "Jeu Java : $(& git -C ..\zombie-shooter-2-java log -1 --format='%h %s')"
+    Write-Host "Jeu Java : $(& git -C ..\zombie-shooter-2-java log -1 --format='%h %s' $VersionJava)"
     & .\gradlew.bat --no-daemon --offline -q "-Pjeu=$java\jeu\code" :app:assembleRelease
     if ($LASTEXITCODE -ne 0) { throw 'La fabrication a echoue. Rien n''est publie.' }
 } finally { Remove-Item -Recurse -Force $java }
