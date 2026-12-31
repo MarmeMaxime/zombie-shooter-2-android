@@ -60,9 +60,11 @@ public final class Ui {
     public double x(float pixels) { return pixels / echelle; }
     public double y(float pixels) { return (pixels + montee) / echelle; }
 
+    /** Combien de pixels fait une unité, sur un écran de cette taille. */
+    public static double echelle(int largeur, int hauteur) { return Math.max(0.5, Math.min(hauteur / 400.0, largeur / 800.0)); }
     public void commencer(Graphics2D g, int largeurEcran, int hauteurEcran, double dt, double montee, boolean collant) {
         this.g = g; this.dt = dt; this.montee = montee; this.collant = collant;
-        echelle = Math.max(0.5, Math.min(hauteurEcran / 400.0, largeurEcran / 800.0));
+        echelle = echelle(largeurEcran, hauteurEcran);
         l = largeurEcran / echelle;
         h = hauteurEcran / echelle;
         marge = margePixels / echelle;
@@ -285,11 +287,14 @@ public final class Ui {
         double l = largeur(g, t, police(taille, gras, 0));
         Dessin.texte(g, t, x, y, police(l > place ? Math.floor(taille * place / l * 4) / 4 : taille, gras, 0), c, cote, null);
     }
-    private void reduire(double hauteur) {
+    /** Ce qui suit fait cette hauteur : si c'est trop pour l'écran, on dessine plus petit, jusqu'à entier(). */
+    public void reduire(double hauteur) {
         if (hauteur <= h * 0.975) return;
         reduction = h * 0.975 / hauteur;
         g.translate(cx(), cy()); g.scale(reduction, reduction); g.translate(-cx(), -cy());
     }
+
+    public void entier() { reduction = 1; g.setTransform(origine); }
 
     public double carte(double largeur, double hauteur, String titre, double yTitre) { return carte(largeur, hauteur, titre, yTitre, 24, ROUGE, ROUGE, "#333333"); }
     /** La carte sombre, centrée, avec son titre souligné ; trop haute pour l'écran, elle rétrécit. Rend son y. */

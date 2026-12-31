@@ -68,7 +68,8 @@ public final class Graphics2D {
     /* ---------- Réglages ---------- */
     public void setColor(Color x) { if (x == null) return; couleur = x; peinture = x; aPeindre = true; }
     public void setPaint(Paint x) { if (x instanceof Color k) couleur = k; peinture = x; aPeindre = true; }
-    public void setComposite(AlphaComposite x) { melange = x; aPeindre = true; }
+    public Composite getComposite() { return melange; }
+    public void setComposite(Composite x) { melange = (AlphaComposite) x; aPeindre = true; }
     public void setFont(Font f) { police = f; }
     public void setStroke(BasicStroke s) {
         trait.setStrokeWidth(s.epaisseur);

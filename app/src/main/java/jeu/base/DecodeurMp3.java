@@ -56,11 +56,18 @@ public final class DecodeurMp3 implements AutoCloseable {
         int l = 144_000 * DEBITS[mp3[p + 2] >> 4 & 15] / frequence + (mp3[p + 2] >> 1 & 1);
         return p + l > mp3.length ? 0 : l;
     }
+    /** Où commence la première trame, après les étiquettes. */
+    private int debut() { return mp3[0] == 'I' && mp3[1] == 'D' && mp3[2] == '3' ? 10 + (mp3[6] << 21 | mp3[7] << 14 | mp3[8] << 7 | mp3[9]) : 0; }
+    /** La durée du morceau, en secondes : on compte ses trames sans les décoder. */
+    double duree() {
+        int n = 0;
+        for (int p = debut(), l; (l = longueur(p)) > 0; p += l) n++;
+        return (double) n * LIGNES / frequence;
+    }
     /** Va à cet instant du morceau, à quelques centièmes près : l'extracteur d'Android, lui, se trompe parfois d'une seconde. Rend les échantillons à partir de lui. */
     synchronized short[] aller(double secondes) {
         if (ferme) return new short[0];
-        int voulu = (int) (secondes * frequence), n = Math.max(0, voulu / LIGNES - AVANCE), p = 0;
-        if (mp3[0] == 'I' && mp3[1] == 'D' && mp3[2] == '3') p = 10 + (mp3[6] << 21 | mp3[7] << 14 | mp3[8] << 7 | mp3[9]);
+        int voulu = (int) (secondes * frequence), n = Math.max(0, voulu / LIGNES - AVANCE), p = debut();
         for (int k = 0; k < n; k++) p += longueur(p);
         codec.flush();
         trame = p;

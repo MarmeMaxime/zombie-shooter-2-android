@@ -26,5 +26,7 @@ public final class Anciens {
     /** La même liste, à l'envers. */
     public static <T> List<T> envers(List<T> l) { List<T> r = new ArrayList<>(l); Collections.reverse(r); return r; }
     public static <T> T dernier(List<T> l) { return l.get(l.size() - 1); }
+    /** Arrays.compare, pour deux tableaux de même taille. */
+    public static int compare(int[] a, int[] b) { for (int i = 0; i < a.length; i++) if (a[i] != b[i]) return Integer.compare(a[i], b[i]); return 0; }
     private Anciens() { }
 }

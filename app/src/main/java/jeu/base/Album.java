@@ -45,7 +45,7 @@ public final class Album {
         Map<Path, Uri> l = new LinkedHashMap<>();
         Uri images = MediaStore.Images.Media.EXTERNAL_CONTENT_URI;
         try (Cursor c = galerie.query(images, new String[] { MediaStore.Images.Media._ID, MediaStore.Images.Media.DISPLAY_NAME },
-                MediaStore.Images.Media.RELATIVE_PATH + " = ?", new String[] { Photos.DOSSIER }, MediaStore.Images.Media.DISPLAY_NAME + " DESC")) {
+                MediaStore.Images.Media.RELATIVE_PATH + " = ? AND " + MediaStore.Images.Media.MIME_TYPE + " = ?", new String[] { Photos.DOSSIER, "image/png" }, MediaStore.Images.Media.DISPLAY_NAME + " DESC")) {
             while (c != null && c.moveToNext()) l.put(Paths.get(c.getString(1)), ContentUris.withAppendedId(images, c.getLong(0)));
         }
         return l;

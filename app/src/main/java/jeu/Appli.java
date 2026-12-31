@@ -29,7 +29,7 @@ import java.util.List;
 import java.util.function.Consumer;
 import jeu.base.Album;
 import jeu.base.Anciens;
-import jeu.base.MiseAJour;
+import jeu.base.Version;
 import jeu.commandes.ManetteAndroid;
 import jeu.progression.Progres;
 import jeu.progression.Sauvegarde;
@@ -209,7 +209,7 @@ public final class Appli extends Activity implements SurfaceHolder.Callback {
         runOnUiThread(() -> {
             Intent i = new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_STREAM, Partage.ERREURS).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                 .putExtra(Intent.EXTRA_SUBJECT, "Zombie Shooter 2")
-                .putExtra(Intent.EXTRA_TEXT, "Zombie Shooter 2, version " + MiseAJour.VERSION + ", Android " + Build.VERSION.RELEASE + ", " + Build.MODEL);
+                .putExtra(Intent.EXTRA_TEXT, "Zombie Shooter 2, version " + Version.ACTUELLE + ", Android " + Build.VERSION.RELEASE + ", " + Build.MODEL);
             i.setClipData(ClipData.newRawUri("erreurs.txt", Partage.ERREURS));   // (c'est lui qui donne le droit de lire)
             startActivity(Intent.createChooser(i, null));
         });

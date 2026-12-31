@@ -7,11 +7,13 @@ import java.util.function.DoubleConsumer;
 import jeu.Fenetre;
 import jeu.base.Confort;
 import jeu.base.Langue;
-import jeu.base.MiseAJour;
+import jeu.miseajour.MiseAJour;
+import jeu.base.Playlist;
 import jeu.base.Son;
 import jeu.commandes.Manette;
 import jeu.commandes.Tactile;
 import jeu.partie.Conseils;
+import jeu.persos.Joueur;
 import jeu.progression.Sauvegarde;
 
 /** Le son, les commandes au doigt et la langue. Ouvert depuis le menu ou depuis la partie : il revient d'où il vient. */
@@ -56,13 +58,28 @@ public class Options extends EcranListe {
     private double son(Ui ui, double x, double y, double l) {
         y = bascule(ui, "Son : ", Son.actif, "activé", "coupé", x, y, l, () -> { Son.actif = !Son.actif; Sauvegarde.ecrire("son", Son.actif); });
         y = reglage(ui, x, y, l, "musique", "Musique", Son.volumeMusique, pourcent(Son.volumeMusique), v -> { Son.volumeMusique = v; Sauvegarde.poser("volume.musique", Math.round(v * 100)); });
-        return reglage(ui, x, y, l, "effets", "Effets", Son.volumeEffets, pourcent(Son.volumeEffets), v -> { Son.volumeEffets = v; Sauvegarde.poser("volume.effets", Math.round(v * 100)); });
+        y = reglage(ui, x, y, l, "effets", "Effets", Son.volumeEffets, pourcent(Son.volumeEffets), v -> { Son.volumeEffets = v; Sauvegarde.poser("volume.effets", Math.round(v * 100)); });
+        ui.bloc(x, y, l, 42, Ui.BORD);
+        ui.ajuste("Playlist du Hardcore", x + 14, y + 26, 13.5, true, l - 260, "#dddddd", -1);
+        for (int i = 0; i < 2; i++) { boolean euro = i == 1; ui.onglet(euro ? "Alternatif" : "Classique", "", x + l - 236 + 116 * i, y + 4, 112, 34, Playlist.eurobeat() == euro, () -> playlist(euro)); }
+        y += PAS;
+        int n = Playlist.cochees();
+        boolean survol = ui.tuile(x, y, l, 42, false, () -> f.montrer(new Jukebox(f, this)));
+        ui.gauche("Jukebox", x + 14, y + 26, 13.5, true, survol ? Ui.BLANC : "#dddddd");
+        ui.ajuste(n == 0 ? "Playlists habituelles ▶" : n == 1 ? "1 musique choisie ▶" : n + " musiques choisies ▶", x + l - 14, y + 26, 13, true, l - 120, n == 0 ? "#999999" : Ui.OR, 1);
+        return y + PAS;
+    }
+    private static void playlist(boolean eurobeat) {
+        Playlist.eurobeat(eurobeat);
+        Sauvegarde.ecrire("musique.hardcore", eurobeat ? "eurobeat" : "classique");
+        Son.choixChange();
     }
     private double commandes(Ui ui, double x, double y, double l) {
         y = choix(ui, "Déplacement : ", Tactile.joystick ? "joystick" : "le perso suit le pouce", x, y, l, () -> { Tactile.joystick = !Tactile.joystick; Sauvegarde.ecrire("tactile.joystick", Tactile.joystick); });
         if (!Tactile.joystick) y = reglage(ui, x, y, l, "", "Sensibilité du pouce", (Tactile.sensibilite - SENSIBLE_MIN) / (SENSIBLE_MAX - SENSIBLE_MIN), "",
             v -> { Tactile.sensibilite = SENSIBLE_MIN + v * (SENSIBLE_MAX - SENSIBLE_MIN); Sauvegarde.poser("tactile.sensibilite", Math.round(Tactile.sensibilite * 100)); });
         y = choix(ui, "Bouton de tir : ", Tactile.gaucher ? "à gauche" : "à droite", x, y, l, () -> { Tactile.gaucher = !Tactile.gaucher; Sauvegarde.ecrire("tactile.gaucher", Tactile.gaucher); });
+        y = bascule(ui, "Tir automatique : ", Joueur.tirAuto, "activé", "désactivé", x, y, l, () -> { Joueur.tirAuto = !Joueur.tirAuto; Sauvegarde.ecrire("tirAuto", Joueur.tirAuto); });
         return bascule(ui, "Vibrations : ", Manette.vibrations, "activées", "coupées", x, y, l,
             () -> { Manette.vibrations = !Manette.vibrations; Sauvegarde.ecrire("vibrations", Manette.vibrations); Manette.vibrer(0.5, 120); });
     }

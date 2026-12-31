@@ -63,5 +63,10 @@
   "Le camp suit l'heure et la saison de ton téléphone : jour, nuit, neige, feuilles mortes, et quelques fêtes.": ["The camp follows your phone's time and season: day, night, snow, dead leaves, and a few holidays.", "El campamento sigue la hora y la estación de tu teléfono: día, noche, nieve, hojas secas y algunas fiestas."],
   "Sur les téléphones un peu anciens, gagner une mission en Bébé ou ouvrir les statistiques pouvait fermer le jeu. C'est réparé.": ["On slightly older phones, winning a mission in Baby or opening the statistics could close the game. It's fixed.", "En los teléfonos algo antiguos, ganar una misión en Bebé o abrir las estadísticas podía cerrar el juego. Ya está arreglado."],
   "Voir dans la galerie": ["Open in the gallery", "Ver en la galería"],
-  "Impossible d'ouvrir la galerie.": ["Can't open the gallery.", "No se puede abrir la galería."]
+  "Impossible d'ouvrir la galerie.": ["Can't open the gallery.", "No se puede abrir la galería."],
+  "Glisse sur le terrain pour viser, lâche pour envoyer": ["Slide on the field to aim, let go to send", "Desliza por el terreno para apuntar, suelta para enviar"],
+  "Touche l'écran pour passer": ["Tap the screen to skip", "Toca la pantalla para saltar"],
+  "Touche en face": ["Tap the other side", "Toca el otro lado"],
+  "Rester appuyé tire toujours en continu. Pour un tir par appui, coupe le tir automatique dans les options.": ["Holding still keeps firing. For one shot per tap, turn off auto-fire in the options.", "Mantener pulsado sigue disparando. Para un disparo por toque, desactiva el disparo automático en las opciones."],
+  "Au camp, les persos se promènent, et de nouveaux succès à gagner.": ["At camp, the characters wander around, and there are new achievements to earn.", "En el campamento, los personajes pasean, y hay nuevos logros por ganar."]
 }

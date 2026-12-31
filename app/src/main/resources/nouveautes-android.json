@@ -1,4 +1,16 @@
 [
+  { "version": "1.2.3", "textes": [
+    "Nouveau mode Cauchemar : cette fois, c'est toi qui envoies les monstres. Il s'ouvre quand la campagne est finie.",
+    "Une table de poker au camp. On mise des crânes, et tout le monde triche un peu.",
+    "En Classique, des ruées de plus en plus grosses, un nouveau lieu après chaque boss, et une série qui monte tes points.",
+    "En Vagues, la boutique te laisse tirer d'autres cartes, signer un second contrat et choisir la prochaine vague.",
+    "En Classique et en Vagues, les boss arrivent dans l'ordre de l'histoire.",
+    "Ta mort se revoit au ralenti, et se garde en image animée. Le coupable revient dans ta partie suivante.",
+    "De nouvelles musiques, une pour chaque boss, une playlist eurobeat et un jukebox.",
+    "Quatre boss redessinés, et des coups qui se sentent.",
+    "Rester appuyé tire toujours en continu. Pour un tir par appui, coupe le tir automatique dans les options.",
+    "Au camp, les persos se promènent, et de nouveaux succès à gagner."
+  ] },
   { "version": "1.2.2", "textes": [
     "Un bouton « Camp » dans le menu : visite le camp en grand et entre dans les tentes. Elles se remplissent avec la campagne.",
     "Au camp, tout se touche et tout réagit. Attention, certains n'aiment pas qu'on fouille chez eux.",

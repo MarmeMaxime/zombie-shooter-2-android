@@ -191,6 +191,12 @@ x + l - 44, y + 40, 44, 48, 17,
     public void preparer() { climat.preparer(); }
     private static final double SAUT = 0.3;
 
+=== ecrans/Habitants.java
+---
+Deque<double[]> route = new ArrayDeque<>()
++++
+List<double[]> route = new ArrayList<>()
+
 === ecrans/SurCamp.java
 ---
 Math.max(6, x - l / 2)
@@ -495,9 +501,9 @@ ui.bord() - 70 - l
 
 === ecrans/EcranJeu.java
 ---
-        ui.texte("Contrat pour la prochaine vague", m, y - 9, 14, true, CONTRAT);
+if (appui && code == KeyEvent.VK_G) revoir.garder(f); else if (appui) passer();
 +++
-        ui.ajuste("Contrat pour la prochaine vague", m, y - 9, 14, true, l, CONTRAT, 0);
+if (appui) passer();
 ---
         String t = Manette.branchee() ? "A : photo · B : retour" : "Espace : photo · Échap : retour";
         double l = largeur(ui.g, t, police(12.5, true, 0)) + 24;
@@ -514,19 +520,11 @@ ui.bord() - 70 - l
     /** Rien que deux boutons, en bas ; la photo ne les montre pas. */
     private void photo(Ui ui) {
 ---
-x + Ui.LARGE - 124, y - 44, 114, 28, 13,
-+++
-x + Ui.LARGE - 134, y - 47, 124, 36, 13,
----
  || bouton == Reglable.CLIC_GAUCHE && f.ui.surBouton()
 +++
 
 ---
-v.toArray(String[]::new)
-+++
-v.toArray(new String[0])
----
-    private void vagueSuivante() {
+    void vagueSuivante() {
 +++
     /** Pour les commandes au doigt : on joue vraiment, ou on va reprendre. */
     public boolean enJeu() { return etat == Etat.JEU && !dialogue.ouvert(); }
@@ -541,8 +539,56 @@ v.toArray(new String[0])
     public java.util.Set<Commande> conseilles() { return scenario instanceof LeconBoxe b ? b.gestes() : java.util.Set.of(); }
     public void geste(Commande c, boolean appui) { if (etat == Etat.JEU) agir(p.joueur, c, appui); }
     public jeu.boxe.Combat.Boxeur boxeur() { return contreBot() && ((BoxeADeux) duo).enCombat() && !((BoxeADeux) duo).remplace() ? ((BoxeADeux) duo).combat().b[0] : null; }
-    @Override public void clic(double x, double y) { if (etat == Etat.JEU) dialogue.toucher(); }
-    private void vagueSuivante() {
+    @Override public void clic(double x, double y) { if (etat == Etat.JEU) dialogue.toucher(); else if (etat == Etat.REVOIR) passer(); }
+    /** Au mode Cauchemar, un doigt sur le terrain choisit la ligne ; levé, il envoie le groupe. */
+    public boolean cauchemar() { return monstres != null; }
+    public void viser(double y) { if (enJeu()) monstres.viser(f.ui, y); }
+    public void envoyer() { if (enJeu()) monstres.lacher(); }
+    void vagueSuivante() {
+---
+ui.l - 212.3
++++
+ui.bord() - 212.3
+---
+    private boolean regarde() {
++++
+    public boolean regarde() {
+---
+        if (etat == Etat.REVOIR && f.ui.surBouton()) return bouton != Reglable.CLIC_GAUCHE;
++++
+
+---
+{ if (monstres != null) { if (bouton == Reglable.CLIC_GAUCHE) monstres.clic(f.ui, false); } else touche(bouton, false); return false; }
++++
+{ touche(bouton, false); return false; }
+---
+        if (monstres != null && etat == Etat.JEU) { if (bouton != Reglable.CLIC_GAUCHE) return true; if (f.ui.surBouton()) return false; monstres.clic(f.ui, true); return true; }
++++
+
+---
+? BarreDesMonstres.LARGE : 0
++++
+? BarreDesMonstres.LARGE + f.ui.marge() : 0
+---
+    /** On ferme la fenêtre en pleine partie : comme en l'abandonnant. */
+    public void fermer() { laisser(); Sauvegarde.sauver(); }
++++
+    /** L'appli passe derrière en pleine partie : Android peut la fermer sans prévenir, alors on compte comme si on abandonnait… */
+    public void fermer() {
+        if (!finie()) {
+            enregistrer();
+            if (scenario == null && !paye) { payer(); Progres.verifierSucces(); }
+        }
+        Sauvegarde.sauver();
+    }
+    /** … et si on revient, la partie continue : ses crânes seront comptés à la fin. */
+    public void rouvrir() { if (paye && !finie()) { Progres.plus("cranes", -cranes); cranes = 0; paye = false; } }
+
+=== ecrans/BarreDuHaut.java
+---
+v.toArray(String[]::new)
++++
+v.toArray(new String[0])
 ---
 survie(ui, bord)
 +++
@@ -555,7 +601,7 @@ points(ui, ui.bord() - bord)
     private double pouvoir(Ui ui, double x, Pouvoir q, String numero, String couleur, String touche) {
 +++
     private double pouvoir(Ui ui, double x, Pouvoir q, String numero, String couleur, String touche) {
-        if (!Manette.branchee() && !regarde()) return x - 6;   // au doigt, la jauge est déjà sur le bouton ★
+        if (!Manette.branchee() && !ecran.regarde()) return x - 6;   // au doigt, la jauge est déjà sur le bouton ★
 ---
  pret ? Ui.OR : Ui.BLANC, " (" + touche + ")", Ui.BLANC };
 +++
@@ -565,22 +611,43 @@ points(ui, ui.bord() - bord)
 +++
 " " + p.prixVie, c };
 ---
-ui.l - 212.3
-+++
-ui.bord() - 212.3
----
 Math.min(ui.l - 40, 760)
 +++
 Math.min(ui.l - 2 * ui.marge() - 430, 760)
+---
+        if (enJeu && duo == null) {   // (à deux, la souris tire : pas de bouton à l'écran)
++++
+        if (enJeu) {
 
+=== ecrans/BoutiqueVagues.java
 ---
-        if (etat == Etat.JEU && duo == null) {   // (à deux, la souris tire : pas de bouton à l'écran)
+x + Ui.LARGE - 124, y - 44, 114, 28, 13,
 +++
-        if (etat == Etat.JEU) {
+x + Ui.LARGE - 134, y - 47, 124, 36, 13,
 ---
-    private boolean regarde() {
+x + large - 182, y - 3, 182, 22,
 +++
-    public boolean regarde() {
+x + large - 182, y - 8, 182, 28,
+---
+x + large - 91, y + 12.5, 12.5,
++++
+x + large - 91, y + 10.5, 12.5,
+
+=== base/Version.java
+---
+Arrays.compare(
++++
+Anciens.compare(
+---
+ACTUELLE = lire();
++++
+ACTUELLE = fr.marme.zombieshooter2.BuildConfig.VERSION_NAME;
+---
+    private static String lire() {
+        try (InputStream flux = Version.class.getResourceAsStream("/version.txt")) { return flux == null ? "?" : new String(flux.readAllBytes(), StandardCharsets.UTF_8).strip(); }
+        catch (IOException e) { return "?"; }
+    }
++++
 
 === progression/Progres.java
 ---
@@ -859,9 +926,13 @@ moi, x + 6, y + 222, CARTE - 12);
 
 === progression/Succes.java
 ---
-    public boolean cache() { return (
+SECRETS.contains(s.id) || obtenus
 +++
-    public boolean cache() { return DEUX.contains(id) && !obtenu() || (
+SECRETS.contains(s.id) || DEUX.contains(s.id) || obtenus
+---
+    public boolean cache() { return SECRETS
++++
+    public boolean cache() { return DEUX.contains(id) && !obtenu() || SECRETS
 ---
     private static final java.util.Set<String> BOXE =
 +++
@@ -910,13 +981,13 @@ Anciens.tout(flux)
                 synchronized (VOIX) { m.tampon = la; m.position = 0; m.presence = 0; m.montee = 0.012; retenue = 0; }
             });
 ---
-nom.equals("bouton") || nom.equals("artifice") ? 0.5 : 1);
+nom.equals("bouton") || nom.equals("artifice") ? 0.5 : nom
 +++
-nom.equals("bouton") ? 0.5 : nom.equals("artifice") ? 0.3 : 1);   // (les effets sont deux fois plus forts ici : à 0.5, six feux d'artifice d'un coup s'écrasent)
+nom.equals("bouton") ? 0.5 : nom.equals("artifice") ? 0.3 : /* (les effets sont deux fois plus forts ici : à 0.5, six feux d'artifice d'un coup s'écrasent) */ nom
 ---
-!nom.equals("hardcore") ? 1 : chemin.endsWith("5") ? 0.0825 : 0.05;
+octets(m.fichier())), m.volume());
 +++
-MUSIQUE * (!nom.equals("hardcore") ? 1 : chemin.endsWith("5") ? 0.0825 : 0.05);
+octets(m.fichier())), MUSIQUE * m.volume());
 ---
     private record Bruitage(
 +++
@@ -932,6 +1003,25 @@ Monde.borner(actif ? m[i] : 0, -32768, 32767)
 flux.readAllBytes()
 +++
 Anciens.tout(flux)
+---
+            duBoss.meler(m, duBoss.volume * volumeMusique, parti || silence);
+            if (duBoss.finie) { duBoss.aller(0); duBoss.finie = false; }        // elle tourne en boucle
++++
+            Musique b = duBoss;
+            if (!b.finie) b.meler(m, b.volume * volumeMusique, parti || silence);
+            if (b.finie && !b.revient) {             // elle tourne en boucle ; le décodeur revient au début à part, sans faire attendre les bruits
+                b.revient = true;
+                CHARGEUR.execute(() -> {
+                    short[] la = b.mp3.aller(0);
+                    synchronized (VOIX) { b.tampon = la; b.position = 0; b.presence = 0; b.montee = 0.012; b.finie = b.revient = false; }
+                });
+            }
+---
+        boolean finie;
+        double presence = 1
++++
+        boolean finie, revient;
+        double presence = 1
 
 === ecrans/EcranSauvegarde.java
 ---
@@ -980,6 +1070,10 @@ Files.write(MARQUE, ("" + n).getBytes(StandardCharsets.UTF_8));
 |duo\\.manette"
 +++
 |duo\\.manette|tactile\\.(gaucher|joystick|sensibilite)"
+---
+"langue|son|
++++
+"langue|son|tirAuto|
 
 === base/Langue.java
 ---
@@ -1061,7 +1155,7 @@ List.of("Glisse un pouce ↑ ↓")
 ---
 noms(Commande.TIR).toList()
 +++
-List.of("Reste appuyé en face")
+List.of(Joueur.tirAuto ? "Reste appuyé en face" : "Touche en face")
 ---
 noms(Commande.VIE).toList()
 +++
@@ -1157,3 +1251,331 @@ x, y + 290, Ui.LARGE, 37, 15,
 Images.vide(l, 200)
 +++
 new BufferedImage(l, 200, BufferedImage.TYPE_INT_RGB)
+
+=== progression/Verrou.java
+---
+import java.io.IOException;
+…
++++
+/** Sur téléphone, le jeu ne s'ouvre jamais deux fois : Android s'en charge. */
+final class Verrou { }
+
+=== ecrans/BarreDesMonstres.java
+---
+() -> ajouter(q.espece()));
++++
+() -> { montre = i; montreAge = 0; ajouter(q.espece()); });
+---
+() -> c.ecartes = !c.ecartes);
++++
+() -> { montre = RANGEE; montreAge = 0; c.ecartes = !c.ecartes; });
+---
+LARGE = 114;                      // en
++++
+LARGE = 168;                      // (trois colonnes, des cases à la taille du doigt) en
+---
+CASE = (LARGE - 3 * ECART) / 2;
++++
+CASE = (LARGE - 1 - 4 * ECART) / 3;
+---
+    private String refus = "";
++++
+    private String refus = "";
+    private int montre = -1;                              // la dernière case touchée : on dit un moment ce qu'elle fait
+    private double montreAge = 9;
+---
+        refusAge += dt;
++++
+        refusAge += dt;
+        montreAge += dt;
+---
+    /** Un clic dans le décor ; à droite, la barre a ses propres boutons. */
+    void clic(Ui ui, boolean appui) {
+        if (appui && ui.sourisX() >= ui.l - LARGE) return;
+        if (appui) clavier = false;
+        envoi(appui);
+    }
++++
+    /** Le doigt sur le terrain : la ligne la plus proche. */
+    void viser(Ui ui, double doigt) {
+        clavier = false;
+        double y = (doigt - marge(ui)) / echelle(ui) - 32;
+        for (int i = 0; i < Cauchemar.LIGNES.length; i++) if (Math.abs(Cauchemar.LIGNES[i] - y) < Math.abs(Cauchemar.LIGNES[c.ligne] - y)) c.ligne = i;
+    }
+    /** Il se lève : le groupe part. */
+    void lacher() { envoi(true); toucheEnvoi = false; }
+---
+        if (ui.sourisY() != sourisY) {                    // elle vient de bouger : c'est elle qui vise
+            if (sourisY >= 0) clavier = false;
+            sourisY = ui.sourisY();
+        }
+        if (enJeu && !clavier && !Manette.sert && ui.sourisX() < ui.l - LARGE && sourisY >= 0) {
+            double y = (sourisY - marge(ui)) / echelle(ui) - 32;
+            for (int i = 0; i < Cauchemar.LIGNES.length; i++) if (Math.abs(Cauchemar.LIGNES[i] - y) < Math.abs(Cauchemar.LIGNES[c.ligne] - y)) c.ligne = i;
+        }
++++
+
+---
+double x = 54, y = 9,
++++
+double x = ui.marge() + 54, y = 9,
+---
+ui.l - LARGE - 52
++++
+ui.bord() - LARGE - ui.marge() - 52
+---
+ui.l - LARGE
++++
+ui.bord() - LARGE
+---
+rect(g, x, 0, LARGE + 1,
++++
+rect(g, x, 0, LARGE + ui.marge() + 1,
+---
+double h = 39;
++++
+double h = 50;
+---
+dx + i % 2 * (CASE + ECART), HAUT + i / 2 * (h + ECART)
++++
+dx + i % 3 * (CASE + ECART), HAUT + i / 3 * (h + ECART)
+---
+dx + CASE + ECART, HAUT + 5 * (h + ECART)
++++
+dx + 2 * (CASE + ECART), HAUT + 3 * (h + ECART)
+---
+HAUT + 6 * (h + ECART) + 4
++++
+HAUT + 4 * (h + ECART) + 4
+---
+y + 18, q, 34, enJeu
++++
+y + 18, q, 42, enJeu
+---
+rect(g, dx, y + 54,
++++
+rect(g, dx, y + 62,
+---
+grand(ui, dx, y + 62, l, Math.min(56, ui.h - y - 66), enJeu);
++++
+grand(ui, dx, y + 68, l, Math.min(56, ui.h - y - 72), enJeu);
+---
+x + j * 7, y + 2, h - 4, h - 4
++++
+x + j * 7, y + 2, h - 10, h - 10
+---
+x + l / 2 - 16, y + 1, 32, 32
++++
+x + l / 2 - 16, y + 5, 32, 32
+---
+        if (survol) ui.texte("×", x + l / 2, y + h / 2 + 8, 24, true, ROUGE);
++++
+        if (survol) ui.texte("×", x + l / 2, y + h / 2 + 8, 24, true, ROUGE); else if (pris) ui.texte("×", x + l - 7, y + 11, 13, true, "#b0a8c0");
+---
+        int i = survole >= 0 ? survole : (clavier
++++
+        if (survole >= 0) { montre = survole; montreAge = 0; }
+        int i = montreAge < 2.5 ? montre : (clavier
+---
+"Clique sur une ligne pour l'envoyer"
++++
+"Glisse sur le terrain pour viser, lâche pour envoyer"
+
+=== ecrans/Revoir.java
+---
+import jeu.base.Boite;
++++
+import jeu.base.Boite;
+import jeu.base.Copiste;
+---
+    private static BufferedImage[] images;
++++
+    private static BufferedImage[] images;
+    private static Copiste copiste;                  // il les peint sans ralentir la partie
+---
+    static void rendre() { images = null; }
++++
+    static void rendre() { images = null; if (copiste != null) { copiste.fermer(); copiste = null; } }
+---
+        Graphics2D g = img.createGraphics();
+        try {
+            g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR);
+            g.scale(k, k);
+            p.dessiner(g);
+        } finally { g.dispose(); }
++++
+        if (copiste == null || !copiste.taille(l, HAUT)) { if (copiste != null) copiste.fermer(); copiste = new Copiste(l, HAUT); }
+        if (!copiste.peindre(img, g -> { g.scale(k, k); p.dessiner(g); })) return;
+---
+        f.garder(() -> Photos.ecrire(scene, durees), "Scène enregistrée : ", "Scène impossible à enregistrer");
++++
+        f.garder(scene, durees);
+---
+Une touche pour passer
++++
+Touche l'écran pour passer
+---
+ui.l - 12, 24, 12,
++++
+ui.bord() - 12, 24, 12,
+---
+ui.l - 118, 6, 110, 26, 12.5,
++++
+ui.bord() - 138, 2, 130, 34, 13.5,
+
+=== ecrans/RecordEnDirect.java
+---
+x = ui.l - 10 - l;
++++
+x = ui.bord() - 10 - l;
+
+=== ecrans/Rappel.java
+---
+voulu = p.scenario instanceof Mission m && m.id().equals("c1m1") && !m.bebe && Conseils.actifs && !Campagne.passee("c1m1") && !Progres.liste("conseilsVus").contains(VU);
++++
+voulu = false;                                      // (les boutons à l'écran montrent déjà quoi faire)
+---
+(Manette.sert ? "[A]" : touche(Commande.TIR)) + " · " + 
++++
+(Manette.sert ? "[A] · " : "") + 
+
+=== ecrans/Jukebox.java
+---
+class Jukebox extends Menu
++++
+class Jukebox extends EcranListe
+---
+LARGE = 250.7, PAS = 28;
++++
+LARGE = 247.6, PAS = 40;
+---
+        for (Playlist p : Playlist.values()) {
+            double ly = y + 24;
++++
+        liste(ui, x, y + 22, Ui.LARGE, Ui.HAUT - 22);
+    }
+    @Override double contenu(Ui ui, double x, double y, double l) {
+        for (Playlist p : Playlist.values()) {
+            double ly = y;
+---
+x, ly, LARGE, 30, n == total
++++
+x, ly, LARGE, 36, n == total
+---
+ly += 36;
++++
+ly += 42;
+---
+            x += LARGE + 8;
+        }
++++
+            x += LARGE + 8;
+        }
+        return 42 + 10 * PAS;
+---
+x, y, LARGE - 34, PAS - 4
++++
+x, y, LARGE - 48, PAS - 4
+---
+x + 9, y + 6, 12, 12
++++
+x + 9, y + 12, 12, 12
+---
+y + 16.5
++++
+y + 22.5
+---
+avance ? 160 : 74
++++
+avance ? 174 : 88
+---
+x + LARGE - 42, y + 16,
++++
+x + LARGE - 56, y + 22,
+---
+LARGE - 38, 3
++++
+LARGE - 52, 3
+---
+x + LARGE - 30, y, 30, PAS - 4, 11
++++
+x + LARGE - 44, y, 44, PAS - 4, 14
+
+=== poker/EcranPoker.java
+---
+case JEU -> table(ui); }
++++
+case JEU -> { table(ui); ui.entier(); } }
+---
+        ui.vignette(new Color(0, 0, 0, 90), new Color(0, 0, 0, 170), 1);
++++
+        ui.vignette(new Color(0, 0, 0, 90), new Color(0, 0, 0, 170), 1);
+        ui.reduire(416);                                  // (la table est un peu plus haute que l'écran d'un téléphone)
+---
+droite - 92, y, 92, 27, 12.5
++++
+droite - 92, y, 92, 28, 12.5
+---
+droite - 194, y, 96, 27, 12.5
++++
+droite - 194, y, 96, 28, 12.5
+---
+x, y + 2, 104, 27, 12.5
++++
+x, y + 2, 104, 34, 13
+---
+        ui.voile(0, 0, 0, 0.6);
++++
+        ui.entier();
+        ui.voile(0, 0, 0, 0.6);
+---
+m - 170, y + 78, 160, 34, 14
++++
+m - 170, y + 74, 160, 44, 14
+---
+m + 10, y + 78, 160, 34, 14
++++
+m + 10, y + 74, 160, 44, 14
+---
+        if (accuser) ui.bouton("ACCUSER", x + l - b - 4, y + 20, b, 19, 11, Ui.Style.PLEIN, () -> t.accuser(s));
+        else if (regarder) ui.bouton("Espionner", x + l - b - 4, y + 20, b, 19, 10.5, Ui.Style.DISCRET, () -> t.regarder(s));
++++
+        if (!accuser && !regarder) return;
+        boolean tenu = ui.zone(x, y, l, 42, true, () -> { if (accuser) t.accuser(s); else t.regarder(s); });   // toute la plaque se touche : son petit bouton est trop petit pour un doigt
+        rect(g, x + l - b - 4, y + 20, b, 19, tenu ? Ui.BLANC : accuser ? Ui.ROUGE : "#333333");
+        if (!accuser) ui.cadre(x + l - b - 4, y + 20, b, 19, 1, "#777777");
+        ui.ajuste(accuser ? "ACCUSER" : "Espionner", x + l - b / 2 - 4, y + 33, 11, accuser, b - 6, tenu ? "#000000" : Ui.BLANC, 0);
+---
+ui.bouton("−", x, y + 54, 32, 44
++++
+ui.bouton("−", x, y + 54, 40, 44
+---
+rect(ui.g, x + 36, y + 54, 66, 44
++++
+rect(ui.g, x + 42, y + 54, 56, 44
+---
+x + 69, y + 82, 17, true, 60
++++
+x + 70, y + 82, 17, true, 52
+---
+ui.bouton("+", x + 106, y + 54, 32, 44
++++
+ui.bouton("+", x + 100, y + 54, 40, 44
+---
+x + 142, y + 54, 46, 44, 12.5
++++
+x + 144, y + 54, 46, 44, 12.5
+---
+x, y + 76, l, 32, 14
++++
+x, y + 74, l, 42, 14
+
+=== poker/Fiches.java
+---
+var g = (java.awt.Graphics2D) ui.g.create();
++++
+var g = ui.g; var decoupe = g.getClip();
+---
+110, 82.5); g.dispose(); }
++++
+110, 82.5); g.setClip(decoupe); }

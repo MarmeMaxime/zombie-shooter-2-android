@@ -1,24 +1,24 @@
 package jeu;
 
-import android.graphics.Bitmap;
 import android.os.Handler;
 import android.os.HandlerThread;
 import android.os.Process;
 import android.view.Choreographer;
-import android.view.PixelCopy;
 import android.view.Surface;
 import awt.*;
 import awt.event.KeyEvent;
-import java.io.IOException;
+import awt.image.BufferedImage;
 import java.nio.file.Path;
+import java.util.Arrays;
+import java.util.List;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
 import jeu.base.Confort;
 import jeu.base.Langue;
-import jeu.base.MiseAJour;
 import jeu.base.Monde;
 import jeu.base.Photos;
+import jeu.base.Playlist;
 import jeu.base.Son;
 import jeu.boutique.EcranCaisses;
 import jeu.boutique.EcranPremium;
@@ -39,14 +39,20 @@ import jeu.ecrans.EcranVestiaire;
 import jeu.ecrans.FondMenu;
 import jeu.ecrans.Menu;
 import jeu.ecrans.MenuPrincipal;
+import jeu.ecrans.QuoiDeNeuf;
 import jeu.ecrans.SurCamp;
 import jeu.ecrans.Ui;
+import jeu.miseajour.MiseAJour;
+import jeu.miseajour.PanneauMiseAJour;
+import jeu.modes.Cauchemar;
 import jeu.modes.Entrainement;
 import jeu.partie.Conseils;
 import jeu.partie.Lumieres;
 import jeu.partie.Partie;
 import jeu.partie.Vertige;
+import jeu.persos.Joueur;
 import jeu.persos.Perso;
+import jeu.poker.Bourses;
 import jeu.progression.Progres;
 import jeu.progression.Sauvegarde;
 
@@ -90,7 +96,7 @@ public final class Fenetre {
             relire();
             fond = new FondMenu();
             ecran = new EcranTitre(this);
-            MiseAJour.accueillir();
+            QuoiDeNeuf.noter();
             Son.ambiance("menu");
             prevoir();
         });
@@ -103,6 +109,8 @@ public final class Fenetre {
     public void relire() {
         Campagne.migrer();
         Tente.migrer();
+        Bourses.rendre();                                // on avait fermé le jeu assis à la table
+        Langue.debloque = id -> Arrays.stream(Perso.values()).anyMatch(q -> q.id.equals(id) && Campagne.debloque(q));
         Langue.choisir(Sauvegarde.lire("langue", "fr"));
         String nom = Sauvegarde.lire("perso", "SOLDAT");
         perso = Perso.SOLDAT;
@@ -111,6 +119,10 @@ public final class Fenetre {
         Son.actif = Boolean.parseBoolean(Sauvegarde.lire("son", "true"));
         Son.volumeMusique = Sauvegarde.nombre("volume.musique", 80) / 100.0;
         Son.volumeEffets = Sauvegarde.nombre("volume.effets", 80) / 100.0;
+        Playlist.eurobeat(Sauvegarde.lire("musique.hardcore", "").equals("eurobeat"));
+        Playlist.lire(Sauvegarde.lire("musique.jukebox", ""));
+        Son.choixChange();
+        Joueur.tirAuto = Boolean.parseBoolean(Sauvegarde.lire("tirAuto", "true"));   // (au doigt, rester appuyé suffit, sauf si on préfère l'autre façon)
         Manette.vibrations = Boolean.parseBoolean(Sauvegarde.lire("vibrations", "true"));
         MiseAJour.actives = Boolean.parseBoolean(Sauvegarde.lire("maj", "true"));
         Conseils.actifs = Boolean.parseBoolean(Sauvegarde.lire("conseils", "true"));
@@ -125,7 +137,8 @@ public final class Fenetre {
         ecran = e;
         geste = System.nanoTime();
         ui.changerEcran();
-        if (e instanceof MenuPrincipal) Son.ambiance("menu");
+        if (e instanceof MenuPrincipal) { Son.ambiance("menu"); if (Cauchemar.ouvrir()) Progres.annoncer("🌙 Nouveau mode de jeu : CAUCHEMAR"); }
+        if (!(e instanceof EcranJeu || e instanceof EcranScene) && e.dessous() == null) EcranJeu.oublier();
     }
     public void jouer(boolean vagues) { montrer(new EcranJeu(this, vagues)); }
     public void entrainer() { montrer(new EcranJeu(this, new Entrainement())); }
@@ -153,23 +166,30 @@ public final class Fenetre {
     /** L'appli passe devant ou derrière : derrière, la partie se met en pause et tout est écrit avant qu'Android ne puisse la fermer. */
     public void visible(boolean oui) {
         visible = oui;
-        if (oui) { fil.post(this::prevoir); return; }
+        if (oui) { faire(() -> { EcranJeu j = partie(); if (j != null) j.rouvrir(); }); fil.post(this::prevoir); return; }
         CountDownLatch fini = new CountDownLatch(1);
         faire(() -> {
             tactile.oublier();
             ui.annuler();
             ecran.perdreFocus();
-            Ecran partie = ecran;
-            while (partie.dessous() != null) partie = partie.dessous();   // (les options ouvertes en pleine partie)
-            if (partie instanceof EcranJeu j) j.fermer();
+            EcranJeu j = partie();
+            if (j != null) j.fermer();
             Sauvegarde.sauver();
         });
         fil.post(fini::countDown);
         try { fini.await(800, TimeUnit.MILLISECONDS); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
     }
 
+    /** La partie en cours, même sous les options (null : il n'y en a pas). */
+    private EcranJeu partie() {
+        Ecran e = ecran;
+        while (e.dessous() != null) e = e.dessous();
+        return e instanceof EcranJeu j ? j : null;
+    }
+
     public void poser(int id, float x, float y, long t) {
         geste = System.nanoTime();
+        Manette.sert = false;
         if (ecran instanceof EcranTitre e) { e.touche(0, true); return; }
         if (ecran instanceof EcranJeu j && j.jouable() && !ui.vise(x, y)) { tactile.poser(j, id, x, y); return; }
         if (System.nanoTime() - finJeu < 1e9 * (ecran instanceof EcranJeu j ? j.attente() : 0.6) && !(ecran instanceof EcranJeu j && j.jouable())) return;   // il tirait encore : ce doigt n'était pas pour le menu qui vient de s'ouvrir
@@ -187,6 +207,7 @@ public final class Fenetre {
     /** Un clavier branché, ou la touche Entrée de celui de l'écran. */
     public void touche(int code, boolean appui) {
         geste = System.nanoTime();
+        if (appui) Manette.sert = false;
         if (appui && Parfait.code(code)) return;
         if (ecran.touche(code, appui) || !appui) return;
         switch (code) {
@@ -233,22 +254,14 @@ public final class Fenetre {
     private boolean nue, photo;                    // la prochaine image se dessine sans l'interface ; elle est en train d'être copiée
     private void copier() {
         nue = false;
-        Bitmap image = Bitmap.createBitmap(largeur, hauteur, Bitmap.Config.ARGB_8888);
         photo = true;
-        try {
-            PixelCopy.request(surface, image, resultat -> {
-                photo = false;
-                if (resultat != PixelCopy.SUCCESS || appli == null) { Progres.annoncerVite("Photo impossible"); return; }
-                var contenu = appli.getContentResolver();
-                new Thread(() -> {
-                    String mot;
-                    try { Photos.ecrire(contenu, image); mot = "Photo enregistrée : " + Photos.LIEU; }
-                    catch (IOException | RuntimeException e) { System.err.println("Photo : " + e.getMessage()); mot = "Photo impossible"; }
-                    String dit = mot;
-                    faire(() -> Progres.annoncerVite(dit));
-                }, "photo").start();
-            }, fil);
-        } catch (IllegalArgumentException e) { photo = false; Progres.annoncerVite("Photo impossible"); }   // la surface vient de partir
+        Appli a = appli;
+        Photos.prendre(surface, largeur, hauteur, a == null ? null : a.getContentResolver(), fil, () -> photo = false, Progres::annoncerVite);
+    }
+    /** Une scène animée, dans la galerie elle aussi. */
+    public void garder(List<BufferedImage> scene, List<Integer> durees) {
+        Appli a = appli;
+        Photos.garder(a == null ? null : a.getContentResolver(), scene, durees, fil, Progres::annoncerVite);
     }
     private static final long PAUSE = 28_000_000L;
     /** Rien ne presse : une page qu'on lit se redessine 30 fois par seconde, et la batterie dit merci. Au moindre doigt, on repart au rythme de l'écran. */
@@ -270,19 +283,35 @@ public final class Fenetre {
 
     public void peindre(Graphics2D g, int l, int h, double dt) {
         // Le monde fait 400 de haut et au moins 600 de large : sur un écran trop carré (ou trop long), des bandes noires
-        double echelle = Math.min(h / Monde.HAUTEUR, l / 600.0), large = Math.min(l, Monde.HAUTEUR * echelle * 2.55), cote = (l - large) / 2;
+        int terrain = nue ? l : l - (int) Math.round(ecran.reserve() * Ui.echelle(l, h));   // (au mode Cauchemar, une barre prend la droite)
+        double echelle = Math.min(h / Monde.HAUTEUR, terrain / 600.0), large = Math.min(terrain, Monde.HAUTEUR * echelle * 2.55), cote = (terrain - large) / 2;
         Monde.regler(large / echelle);
         if (ecran instanceof EcranJeu j) { tactile.maj(j, echelle, dt); if (j.jouable()) finJeu = System.nanoTime(); }
         double bande = (h - Monde.HAUTEUR * echelle) / 2;
         var origine = g.getTransform();
         double tx = 0, ty = 0;
         if (ecran instanceof EcranJeu j) { tx = j.tremblementX(); ty = j.tremblementY(); }
-        if (cote > 0 || bande > 0 || tx != 0 || ty != 0 || !(ecran instanceof EcranJeu)) {   // (sinon, le décor couvre déjà tout)
+        if (cote > 0 || bande > 0 || terrain < l || tx != 0 || ty != 0 || !(ecran instanceof EcranJeu)) {   // (sinon, le décor couvre déjà tout)
             g.setColor(Color.BLACK);
             g.fillRect(0, 0, l, h);
         }
         g.clip(new Rectangle((int) cote, (int) bande, (int) Math.ceil(large), (int) Math.ceil(h - 2 * bande)));
         g.translate(cote + tx * echelle, bande + ty * echelle);
+        fond(g, echelle, large, dt);
+        g.setTransform(origine);
+        g.setClip(null);
+        g.setComposite(AlphaComposite.SrcOver);
+        if (nue) return;
+        // La console monte juste au-dessus du clavier de l'écran
+        ui.commencer(g, l, h, dt, ecran instanceof Console && clavier > 0 ? Math.max(0, clavier - 0.14 * h) : 0, ecran instanceof EcranVestiaire);
+        ecran.dessiner(ui);
+        if (ecran instanceof MenuPrincipal) PanneauMiseAJour.dessiner(ui, this);
+        if (ecran instanceof EcranJeu j) tactile.dessiner(j, ui);
+        ui.annonce(dt, ecran instanceof EcranJeu j ? j.sousLaBarre() : 0);
+        g.setTransform(origine);
+    }
+    /** Le décor et ce qui y vit ; sous café ou ivre, les couleurs tournent et l'image tangue. */
+    private void fond(Graphics2D g, double echelle, double large, double dt) {
         Partie p = ecran instanceof EcranJeu j ? j.partie() : null;
         int disco = p != null ? Vertige.disco(p) : ecran instanceof Menu && Vertige.sousCafe() ? 1 : 0, ivresse = p != null ? Vertige.ivresse(p) : 0;
         if (ivresse == 0) {
@@ -310,16 +339,5 @@ public final class Fenetre {
             g.drawImage(vertige.appliquer(e, disco, ivresse), 0, 0, null);
             g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR);
         }
-        g.setTransform(origine);
-        g.setClip(null);
-        g.setComposite(AlphaComposite.SrcOver);
-        if (nue) return;
-        // La console monte juste au-dessus du clavier de l'écran
-        ui.commencer(g, l, h, dt, ecran instanceof Console && clavier > 0 ? Math.max(0, clavier - 0.14 * h) : 0, ecran instanceof EcranVestiaire);
-        ecran.dessiner(ui);
-        if (ecran instanceof MenuPrincipal) MiseAJour.dessiner(ui, this);
-        if (ecran instanceof EcranJeu j) tactile.dessiner(j, ui);
-        ui.annonce(dt, ecran instanceof EcranJeu j ? j.sousLaBarre() : 0);
-        g.setTransform(origine);
     }
 }

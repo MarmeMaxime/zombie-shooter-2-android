@@ -4,10 +4,11 @@ import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import awt.Graphics2D;
 import awt.Image;
+import java.nio.ShortBuffer;
 
 /** Une image en mémoire : un Bitmap, et ses pixels sous forme de tableau quand on veut les lire ou les changer un par un. */
 public final class BufferedImage extends Image {
-    public static final int TYPE_INT_RGB = 1, TYPE_INT_ARGB = 2, TYPE_INT_ARGB_PRE = 3;
+    public static final int TYPE_INT_RGB = 1, TYPE_INT_ARGB = 2, TYPE_INT_ARGB_PRE = 3, TYPE_USHORT_565_RGB = 8;
     private final Bitmap bitmap;
     private final int largeur, hauteur;                  // (les redemander au Bitmap pour chaque pixel coûte cher)
     private final boolean opaque;
@@ -15,8 +16,9 @@ public final class BufferedImage extends Image {
     private boolean tableauNeuf, bitmapNeuf = true;      // lequel des deux a été changé en dernier
 
     public BufferedImage(int l, int h, int type) {
-        bitmap = Bitmap.createBitmap(l, h, Bitmap.Config.ARGB_8888); largeur = l; hauteur = h;
-        opaque = type == TYPE_INT_RGB;
+        boolean petite = type == TYPE_USHORT_565_RGB;    // deux octets par pixel au lieu de quatre
+        bitmap = Bitmap.createBitmap(l, h, petite ? Bitmap.Config.RGB_565 : Bitmap.Config.ARGB_8888); largeur = l; hauteur = h;
+        opaque = petite || type == TYPE_INT_RGB;
         if (opaque) { bitmap.eraseColor(0xff000000); bitmap.setHasAlpha(false); }
     }
     public BufferedImage(Bitmap b) { bitmap = b; largeur = b.getWidth(); hauteur = b.getHeight(); opaque = false; }
@@ -63,6 +65,14 @@ public final class BufferedImage extends Image {
     }
     /** Les pixels eux-mêmes, à changer directement. */
     public int[] pixels() { lire(); tableauNeuf = true; return pixels; }
+    /** Les pixels d'une image à deux octets, tels quels, ligne après ligne. */
+    public short[] courts() {
+        int pas = bitmap().getRowBytes() / 2;
+        short[] tout = new short[pas * hauteur], r = pas == largeur ? tout : new short[largeur * hauteur];
+        bitmap.copyPixelsToBuffer(ShortBuffer.wrap(tout));
+        if (r != tout) for (int y = 0; y < hauteur; y++) System.arraycopy(tout, y * pas, r, y * largeur, largeur);
+        return r;
+    }
     public Graphics2D createGraphics() { return new Graphics2D(new Canvas(bitmap()), this); }
 
     public BufferedImage getSubimage(int x, int y, int l, int h) { return new BufferedImage(Bitmap.createBitmap(bitmap(), x, y, l, h)); }
